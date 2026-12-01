@@ -93,12 +93,14 @@ export interface FieldHintProps {
   children: ReactNode;
 }
 
+const ERROR_HINT = 'm-0 text-subheadline leading-[var(--type-body-line)] text-[var(--critical)]';
+
 export const FieldHint = ({ id, invalid = false, className, children }: FieldHintProps) => (
   <p
     id={id}
-    className={joinClasses(fieldHintTone(invalid), invalid && 'flex items-start gap-1', className)}
+    role={invalid ? 'alert' : undefined}
+    className={joinClasses(invalid ? ERROR_HINT : fieldHintTone(false), className)}
   >
-    {invalid ? <ErrorGlyph /> : null}
     {children}
   </p>
 );

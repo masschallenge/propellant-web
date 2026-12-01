@@ -13,6 +13,16 @@ property and from `@masschallenge/propellant-web/version`.
   `--critical-solid` in light and `--critical` in dark, where `--critical-solid` falls under 3:1 on
   the dark background. The focused cell adds the critical focus outline outside its ring, so it
   stays distinct from the other cells.
+- The error hint under a field is 13px on a 22px line in `--critical`, with no leading error
+  glyph, and is announced as an alert (`role="alert"`) while it shows. It stays linked to the field
+  by `aria-describedby`. This is the shared field hint, so `TextField`, `Textarea`, `PhoneField`,
+  `DatePicker`, `ComboBox`, `PopUpButton` and `VerificationCodeInput` all change. Plain hints and
+  the `hintEnd` counter are unchanged.
+
+### Upgrade notes
+
+- The field error hint has no glyph and is a `role="alert"` region. Drop any error line you render
+  beside a field to get that look, and pass the message as the field's `hint` with `invalid`.
 
 ## 2.12.0 (2026-11-27)
 
