@@ -21,9 +21,19 @@ property and from `@masschallenge/propellant-web/version`.
 - `Slider` has an 18px thumb with a 1.5px `--tint` ring over its shadow, on a 4px `--separator`
   track (`--gray-100` in light) filled with `--tint` up to the thumb. The thumb was 20px with no
   ring, on a `--fill-secondary` track. Range sliders share the new look.
+- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
+  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
+  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. The
+  close button sits in the header row as a transparent 32px button in `--label-secondary`, with
+  the title centered beside it. Without a footer, the last section closes the panel with 24px of
+  padding. The horizontal, split and sectioned layouts and `header="divided"` are unchanged and
+  keep the gray close button; `closeButton="gray"` brings it back on a stacked sheet.
 
 ### Upgrade notes
 
+- A stacked `Sheet` no longer pads its panel, and its close button is no longer an absolutely
+  placed first child. Remove any `className` overrides that reset the panel padding or target the
+  header, body, footer or close button by position.
 - The field error hint has no glyph and is a `role="alert"` region. Drop any error line you render
   beside a field to get that look, and pass the message as the field's `hint` with `invalid`.
 

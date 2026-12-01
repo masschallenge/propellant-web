@@ -387,12 +387,14 @@ describe('Sheet surface', () => {
 });
 
 describe('Sheet divided header', () => {
-  it('keeps the stacked title2 header and floating close button by default', () => {
+  it('keeps the stacked title2 header without a separator by default', () => {
     render(<Sheet open title="Office hours added" description="Mon, Nov 23" onClose={() => {}} />);
     const title = screen.getByRole('heading', { name: 'Office hours added' });
     expect(title).toHaveClass('text-title2');
     expect(screen.getByText('Mon, Nov 23')).toHaveClass('text-callout');
-    expect(screen.getByRole('button', { name: 'Close' }).parentElement).toHaveClass('absolute');
+    const headerRow = title.parentElement?.parentElement?.parentElement as HTMLElement;
+    expect(headerRow).toContainElement(screen.getByRole('button', { name: 'Close' }));
+    expect(headerRow).not.toHaveClass('border-b');
   });
 
   it('draws the icon, title and close in one row above a separator', () => {
@@ -517,11 +519,33 @@ describe('Sheet content placement', () => {
 });
 
 describe('Sheet close button', () => {
-  it('is a gray button with the regular glyph by default', () => {
-    render(<Sheet open title="Gray close" onClose={() => {}} />);
-    const close = screen.getByRole('button', { name: 'Close' });
-    expect(close.className).toContain('bg-[var(--fill-secondary)]');
-    expect(close.querySelector('svg')).toHaveAttribute('stroke-width', '2.2');
+  it('is a transparent 32px button in the secondary label color by default', () => {
+    render(<Sheet open title="Quiet close" onClose={() => {}} />);
+    const closeClasses = screen.getByRole('button', { name: 'Close' }).className.split(' ');
+    expect(closeClasses).toEqual(
+      expect.arrayContaining([
+        'bg-transparent',
+        'text-[var(--label-secondary)]',
+        'w-[var(--control-md)]',
+        'h-[var(--control-md)]',
+      ]),
+    );
+    expect(closeClasses).not.toContain('bg-[var(--fill-secondary)]');
+    expect(screen.getByRole('button', { name: 'Close' }).querySelector('svg')).toHaveAttribute(
+      'stroke-width',
+      '2.2',
+    );
+  });
+
+  it('is the gray button when asked for, and by default beside a horizontal heading', () => {
+    const { rerender } = render(
+      <Sheet open closeButton="gray" title="Gray close" onClose={() => {}} />,
+    );
+    const grayClasses = () => screen.getByRole('button', { name: 'Close' }).className.split(' ');
+    expect(grayClasses()).toContain('bg-[var(--fill-secondary)]');
+    expect(grayClasses()).toContain('w-[var(--control-sm)]');
+    rerender(<Sheet open layout="horizontal" title="Gray close" onClose={() => {}} />);
+    expect(grayClasses()).toContain('bg-[var(--fill-secondary)]');
   });
 
   it('drops the fill and draws a 24px glyph at stroke 1.5 when plain', () => {
@@ -541,6 +565,73 @@ describe('Sheet close button', () => {
     render(<Sheet open closeButton="plain" title="Plain close" onClose={onClose} />);
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Sheet stacked sections', () => {
+  const renderStacked = (footer?: React.ReactNode) =>
+    render(
+      <Sheet open hideIcon title="Decline this invitation?" footer={footer} onClose={() => {}}>
+        <p>Reasons</p>
+      </Sheet>,
+    );
+
+  it('pads the header, body and footer as separate sections with a footer separator', () => {
+    renderStacked(
+      <>
+        <button type="button">Cancel</button>
+        <button type="button">Decline</button>
+      </>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Decline this invitation?' });
+    expect(dialog).not.toHaveClass('p-6');
+    expect(dialog).not.toHaveClass('gap-5');
+    const close = screen.getByRole('button', { name: 'Close' });
+    const headerRow = close.parentElement?.parentElement as HTMLElement;
+    expect(headerRow).toHaveClass(
+      'pt-[calc(var(--space-4)+var(--space-0-5))]',
+      'pr-[var(--space-5)]',
+      'pb-[var(--space-1-5)]',
+      'pl-[var(--space-6)]',
+    );
+    expect(headerRow).toContainElement(
+      screen.getByRole('heading', { name: 'Decline this invitation?' }),
+    );
+    expect(screen.getByText('Reasons').parentElement).toHaveClass(
+      'px-[var(--space-6)]',
+      'pt-[var(--space-3)]',
+      'pb-[var(--space-2)]',
+    );
+    const footerRow = screen.getByRole('button', { name: 'Decline' }).parentElement;
+    expect(footerRow).toHaveClass(
+      'px-[var(--space-6)]',
+      'pt-[var(--space-4)]',
+      'pb-[var(--space-5)]',
+      'gap-2',
+      'border-t-[length:var(--hairline)]',
+      'border-[var(--separator)]',
+    );
+    expect(footerRow).not.toHaveClass('sm:gap-3');
+  });
+
+  it('closes the panel with the full edge padding when there is no footer', () => {
+    renderStacked();
+    expect(screen.getByText('Reasons').parentElement).toHaveClass('pb-[var(--space-6)]');
+    expect(screen.getByText('Reasons').parentElement).not.toHaveClass('pb-[var(--space-2)]');
+  });
+
+  it('keeps the wider footer gap and panel padding in the horizontal layout', () => {
+    render(
+      <Sheet
+        open
+        layout="horizontal"
+        title="Deck"
+        footer={<button type="button">Open</button>}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Deck' })).toHaveClass('gap-5', 'p-6');
+    expect(screen.getByRole('button', { name: 'Open' }).parentElement).toHaveClass('sm:gap-3');
   });
 });
 

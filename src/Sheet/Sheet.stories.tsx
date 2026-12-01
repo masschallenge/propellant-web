@@ -5,6 +5,8 @@ import { Sheet } from './Sheet';
 import { Button } from '../Button/Button';
 import { ListRow, ListSection } from '../List/List';
 import { SearchField } from '../SearchField/SearchField';
+import { Radio, RadioGroup } from '../Radio/Radio';
+import { Textarea } from '../Textarea/Textarea';
 import { IconTile } from '../IconTile/IconTile';
 import { AppShell } from '../AppShell/AppShell';
 import { Sidebar, SidebarItem, SidebarSection } from '../Sidebar/Sidebar';
@@ -36,7 +38,9 @@ const meta = {
           '',
           '`placement="content"` is for sheets opened inside an `AppShell`. On wide screens (1024px and up) it centers the sheet over the content area beside the sidebar instead of the whole window, and aligns its top edge a set distance from the top of the window: 64px (`topOffset="sm"`, the default), 160px (`md`), 180px (`lg`) or 200px (`xl`). Narrower, it is centered like `center`. It reads the shell: beside a pinned sidebar it leaves `--sidebar-width`, beside a rail `--sidebar-rail-width`, and with the sidebar hidden or absent it uses the whole window, so wide sizes such as `xl` and `full` stay inside the content area. Outside an `AppShell` it falls back to `center`. The offsets are the `--sheet-offset-sm`, `-md`, `-lg` and `-xl` tokens.',
           '',
-          '`closeButton="plain"` draws the close button without a fill, with a 24px glyph at a 1.5 stroke, for sheets whose header reads lighter. The default, `gray`, is unchanged.',
+          'The default stacked sheet is split into a header, a body and a footer, each padded on its own: the header 18px 20px 6px 24px with the title and a transparent 32px close button in `--label-secondary` in one row, the body 12px 24px 8px, and the footer 16px 24px 20px under a hairline, with its actions 8px apart. Without a footer, the last section closes the panel with 24px of padding.',
+          '',
+          '`closeButton="plain"` draws the close button without a fill, with a 24px glyph at a 1.5 stroke, for sheets whose header reads lighter. `closeButton="gray"` draws the filled gray button, the default in the horizontal, split and sectioned layouts and the divided header.',
           '',
           '`header="divided"` draws a stacked sheet\'s header as one row: the icon on the left, a 17px title over a 13px sub line, and the close button on the right, with a separator between the header and the body. It suits reading sheets such as a message or an announcement. The default header is unchanged, and the horizontal and split layouts ignore it.',
           '',
@@ -319,6 +323,49 @@ export const PlainCloseButton: Story = {
   },
   render: (args) => (
     <div className="relative w-[640px] h-[360px]">
+      <Sheet {...args} />
+    </div>
+  ),
+};
+
+const DECLINE_REASONS = [
+  "I'm traveling",
+  "I don't have time right now",
+  'I have a conflict with this program',
+  'Something else',
+];
+
+export const DeclineInvitation: Story = {
+  args: {
+    open: true,
+    inline: true,
+    hideIcon: true,
+    title: 'Decline this invitation?',
+    description: undefined,
+    footer: (
+      <>
+        <Button variant="gray">Cancel</Button>
+        <Button variant="tinted" destructive>
+          Decline
+        </Button>
+      </>
+    ),
+    children: (
+      <div className="flex flex-col gap-[var(--space-3-5)]">
+        <RadioGroup legend={<span className="sr-only">Reason</span>} name="decline-reason">
+          {DECLINE_REASONS.map((reason, index) => (
+            <Radio key={reason} value={reason} label={reason} defaultChecked={index === 0} />
+          ))}
+        </RadioGroup>
+        <Textarea
+          label="Note for Joe Schwendt (optional)"
+          defaultValue="Away for most of November."
+        />
+      </div>
+    ),
+  },
+  render: (args) => (
+    <div className="relative w-[640px] h-[480px]">
       <Sheet {...args} />
     </div>
   ),
