@@ -332,6 +332,8 @@ html [data-propellant] {
   --avatar-teal-fg: var(--teal-900);
 
   --radio-card-compact-selected-bg: var(--mc-light-tint);
+
+  --verification-code-ring-critical: var(--critical-solid);
 }
 
 [data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
@@ -1078,6 +1080,21 @@ html [data-propellant] {
 
 html:has([data-appearance='system']) [data-propellant]:not([data-theme='light']) {
   --radio-card-compact-selected-bg: var(--tint-fill);
+}
+}
+
+html [data-propellant] {
+  --verification-code-ring-critical: var(--critical-solid);
+}
+
+[data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
+  --verification-code-ring-critical: var(--critical);
+}
+
+@media (prefers-color-scheme: dark) {
+
+html:has([data-appearance='system']) [data-propellant]:not([data-theme='light']) {
+  --verification-code-ring-critical: var(--critical);
 }
 }
 

@@ -56,7 +56,12 @@ export const Grouped: Story = {
   args: { groupAfter: 3, hint: 'Enter the 6 digit code we sent to judge@example.com.' },
 };
 export const Invalid: Story = {
-  args: { invalid: true, defaultValue: '123', hint: 'That code is incorrect. Request a new one.' },
+  args: {
+    invalid: true,
+    defaultValue: '482910',
+    groupAfter: 3,
+    hint: 'That code is not right. Check the email and try again.',
+  },
 };
 export const Disabled: Story = { args: { disabled: true, defaultValue: '4821' } };
 export const Required: Story = { args: { required: true } };

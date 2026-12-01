@@ -814,6 +814,14 @@
 [data-theme='dark'] {
   --radio-card-compact-selected-bg: var(--tint-fill);
 }
+
+:root {
+  --verification-code-ring-critical: var(--critical-solid);
+}
+
+[data-theme='dark'] {
+  --verification-code-ring-critical: var(--critical);
+}
 :root {
   --propellant-version: '2.12.0';
 }

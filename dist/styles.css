@@ -815,6 +815,14 @@
   --radio-card-compact-selected-bg: var(--tint-fill);
 }
 
+:root {
+  --verification-code-ring-critical: var(--critical-solid);
+}
+
+[data-theme='dark'] {
+  --verification-code-ring-critical: var(--critical);
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,

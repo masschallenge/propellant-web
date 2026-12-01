@@ -4,6 +4,16 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Changed
+
+- `VerificationCodeInput` with `invalid` rings every cell in a 2px line, not a 1px `--critical`
+  line, so a wrong code reads at a glance. The new `--verification-code-ring-critical` token is
+  `--critical-solid` in light and `--critical` in dark, where `--critical-solid` falls under 3:1 on
+  the dark background. The focused cell adds the critical focus outline outside its ring, so it
+  stays distinct from the other cells.
+
 ## 2.12.0 (2026-11-27)
 
 ### Added
