@@ -442,6 +442,8 @@ describe('DatePicker days from the next and previous month', () => {
   });
 
   it('names the shown neighbour days with their month and keeps them de-emphasised', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 1, 10, 12));
     render(<DatePicker label="Date" inline defaultValue="2026-11-12" />);
     const outsideDay = screen.getByRole('button', { name: 'December 1, 2026' });
     const insideDay = screen.getByRole('button', { name: 'November 30, 2026' });
@@ -452,6 +454,7 @@ describe('DatePicker days from the next and previous month', () => {
     expect(outsideDay).toHaveAttribute('tabindex', '-1');
     expect(insideDay).not.toHaveAttribute('data-outside');
     expect(insideDay).toHaveClass('text-[var(--label)]');
+    vi.useRealTimers();
   });
 
   it('keeps a next month day past max disabled and the view on the current month', () => {
