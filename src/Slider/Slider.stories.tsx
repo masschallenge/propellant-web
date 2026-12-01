@@ -59,6 +59,17 @@ export const Range: Story = {
     onRangeChange: fn(),
   },
 };
+export const Zoom: Story = {
+  args: {
+    label: undefined,
+    'aria-label': 'Zoom',
+    min: 100,
+    max: 300,
+    defaultValue: 176,
+    showChip: false,
+    format: (zoom: number) => `${zoom}%`,
+  },
+};
 export const Disabled: Story = { args: { disabled: true } };
 export const Keyboard: Story = {
   tags: ['interaction', '!autodocs'],

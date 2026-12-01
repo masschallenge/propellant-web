@@ -20,6 +20,25 @@ describe('Slider thumb description', () => {
   });
 });
 
+describe('Slider look', () => {
+  it('draws an 18px thumb with a tint ring over a separator track filled with the tint', () => {
+    render(<Slider value={38} aria-label="Zoom" />);
+    const thumb = screen.getByRole('slider', { name: 'Zoom' });
+    expect(thumb).toHaveClass(
+      'w-[calc(var(--space-4)+var(--space-0-5))]',
+      'h-[calc(var(--space-4)+var(--space-0-5))]',
+      'shadow-[var(--shadow-thumb),inset_0_0_0_var(--stroke-medium)_var(--tint)]',
+    );
+    const track = thumb.previousElementSibling as HTMLElement;
+    expect(track).toHaveClass('h-1', 'bg-[var(--separator)]');
+    const fill = track.firstElementChild as HTMLElement;
+    expect(fill).toHaveClass('bg-[var(--tint)]');
+    expect(fill.style.left).toBe('0%');
+    expect(fill.style.width).toBe('38%');
+    expect(thumb.style.left).toBe('38%');
+  });
+});
+
 describe('Slider keyboard and pointer', () => {
   it('steps with the arrow keys and jumps to the ends with Home and End', () => {
     const onChange = vi.fn();

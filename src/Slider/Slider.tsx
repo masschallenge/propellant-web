@@ -35,8 +35,8 @@ const clamp = (value: number, lower: number, upper: number) =>
   Math.min(upper, Math.max(lower, value));
 
 const THUMB = joinClasses(
-  'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full touch-none cursor-grab active:cursor-grabbing',
-  'bg-[var(--gray-0)] shadow-[var(--shadow-thumb)]',
+  'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(var(--space-4)+var(--space-0-5))] h-[calc(var(--space-4)+var(--space-0-5))] rounded-full touch-none cursor-grab active:cursor-grabbing',
+  'bg-[var(--gray-0)] shadow-[var(--shadow-thumb),inset_0_0_0_var(--stroke-medium)_var(--tint)]',
   'focus-visible:outline-[length:var(--focus-width)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-offset)] focus-visible:outline-[var(--focus-color)]',
   "after:content-[''] after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-[max(100%,var(--hit-target))] after:h-[max(100%,var(--hit-target))]",
 );
@@ -197,7 +197,7 @@ export const Slider = ({
       >
         <div
           ref={trackRef}
-          className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-[var(--fill-secondary)]"
+          className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-[var(--separator)]"
         >
           <div
             className="absolute top-0 bottom-0 rounded-full bg-[var(--tint)]"

@@ -18,6 +18,9 @@ property and from `@masschallenge/propellant-web/version`.
   by `aria-describedby`. This is the shared field hint, so `TextField`, `Textarea`, `PhoneField`,
   `DatePicker`, `ComboBox`, `PopUpButton` and `VerificationCodeInput` all change. Plain hints and
   the `hintEnd` counter are unchanged.
+- `Slider` has an 18px thumb with a 1.5px `--tint` ring over its shadow, on a 4px `--separator`
+  track (`--gray-100` in light) filled with `--tint` up to the thumb. The thumb was 20px with no
+  ring, on a `--fill-secondary` track. Range sliders share the new look.
 
 ### Upgrade notes
 
