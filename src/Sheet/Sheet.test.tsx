@@ -646,6 +646,168 @@ describe('Sheet stacked sections', () => {
   });
 });
 
+describe('Sheet footer divider', () => {
+  const renderFooter = (footerDivider?: boolean) =>
+    render(
+      <Sheet
+        open
+        hideIcon
+        title="Withdraw your application?"
+        footerDivider={footerDivider}
+        footer={<button type="button">Withdraw</button>}
+        onClose={() => {}}
+      />,
+    );
+
+  it('keeps the hairline above the stacked footer by default', () => {
+    renderFooter();
+    expect(screen.getByRole('button', { name: 'Withdraw' }).parentElement).toHaveClass(
+      'border-t-[length:var(--hairline)]',
+      'border-solid',
+      'border-[var(--separator)]',
+    );
+  });
+
+  it('drops the hairline and keeps the footer padding when turned off', () => {
+    renderFooter(false);
+    const footerRow = screen.getByRole('button', { name: 'Withdraw' }).parentElement;
+    expect(footerRow).not.toHaveClass('border-t-[length:var(--hairline)]');
+    expect(footerRow).not.toHaveClass('border-solid');
+    expect(footerRow).not.toHaveClass('border-[var(--separator)]');
+    expect(footerRow).toHaveClass(
+      'px-[var(--space-6)]',
+      'pt-[var(--space-4)]',
+      'pb-[var(--space-5)]',
+      'gap-2',
+    );
+  });
+
+  it('leaves the sectioned footer bar divided', () => {
+    render(
+      <Sheet
+        open
+        layout="sectioned"
+        title="Pick a judge"
+        footerDivider={false}
+        footer={<button type="button">Add</button>}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Add' }).parentElement).toHaveClass(
+      'border-t-[length:var(--hairline)]',
+    );
+  });
+});
+
+describe('Sheet description placement', () => {
+  const WITHDRAW_TEXT = 'CareLoop leaves HealthTech Traction 2027.';
+
+  it('keeps the description in the header by default', () => {
+    render(
+      <Sheet
+        open
+        hideIcon
+        title="Withdraw your application?"
+        description={WITHDRAW_TEXT}
+        onClose={() => {}}
+      >
+        <p>Details</p>
+      </Sheet>,
+    );
+    const description = screen.getByText(WITHDRAW_TEXT);
+    expect(description).toHaveClass('text-callout', 'text-[var(--label-secondary)]');
+    expect(description.parentElement).toContainElement(
+      screen.getByRole('heading', { name: 'Withdraw your application?' }),
+    );
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(WITHDRAW_TEXT);
+  });
+
+  it('renders the description as a body paragraph that still describes the dialog', () => {
+    render(
+      <Sheet
+        open
+        hideIcon
+        title="Withdraw your application?"
+        description={WITHDRAW_TEXT}
+        descriptionPlacement="body"
+        footer={<button type="button">Withdraw</button>}
+        onClose={() => {}}
+      />,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Withdraw your application?' });
+    const description = screen.getByText(WITHDRAW_TEXT);
+    expect(description.tagName).toBe('P');
+    expect(dialog.getAttribute('aria-describedby')).toBe(description.id);
+    expect(dialog).toHaveAccessibleDescription(WITHDRAW_TEXT);
+    expect(description).toHaveClass('m-0', 'text-body', 'text-[var(--label)]');
+    expect(description).not.toHaveClass('text-callout');
+    const heading = screen.getByRole('heading', { name: 'Withdraw your application?' });
+    expect(heading.parentElement).not.toContainElement(description);
+    expect(description.parentElement).toHaveClass(
+      'px-[var(--space-6)]',
+      'pt-[var(--space-3)]',
+      'pb-[var(--space-2)]',
+    );
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close.parentElement?.parentElement).toHaveClass('pb-[var(--space-1-5)]');
+  });
+
+  it('closes the panel from the body paragraph when there is no footer', () => {
+    render(
+      <Sheet
+        open
+        hideIcon
+        title="Withdraw your application?"
+        description={WITHDRAW_TEXT}
+        descriptionPlacement="body"
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText(WITHDRAW_TEXT).parentElement).toHaveClass('pb-[var(--space-6)]');
+  });
+
+  it('sets children 16px under the body paragraph', () => {
+    render(
+      <Sheet
+        open
+        hideIcon
+        title="Withdraw your application?"
+        description={WITHDRAW_TEXT}
+        descriptionPlacement="body"
+        onClose={() => {}}
+      >
+        <p>Details</p>
+      </Sheet>,
+    );
+    const description = screen.getByText(WITHDRAW_TEXT);
+    const body = description.parentElement as HTMLElement;
+    expect(body).toHaveClass('flex', 'flex-col', 'gap-[var(--space-4)]');
+    expect(body.firstElementChild).toBe(description);
+    expect(body).toContainElement(screen.getByText('Details'));
+  });
+
+  it('leaves the dialog undescribed without a description', () => {
+    render(<Sheet open title="Withdraw" descriptionPlacement="body" onClose={() => {}} />);
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('places the paragraph in the grouped body of a sectioned sheet', () => {
+    render(
+      <Sheet
+        open
+        layout="sectioned"
+        title="Pick a judge"
+        description={WITHDRAW_TEXT}
+        descriptionPlacement="body"
+        onClose={() => {}}
+      />,
+    );
+    const description = screen.getByText(WITHDRAW_TEXT);
+    expect(description.parentElement).toHaveClass('bg-[var(--bg-grouped)]');
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(WITHDRAW_TEXT);
+  });
+});
+
 describe('Sheet sectioned layout', () => {
   const renderSectioned = (onClose = () => {}) =>
     render(
