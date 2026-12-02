@@ -231,12 +231,13 @@ describe('TextField label emphasis', () => {
 });
 
 describe('TextField hint tone', () => {
-  it('sets an error hint as a 13px critical alert without a glyph and keeps a plain hint quiet', () => {
+  it('sets an error hint as 13px critical text with no glyph or live region and keeps a plain hint quiet', () => {
     const { rerender } = render(
       <TextField label="Zip code" invalid hint="Zip code is required." />,
     );
-    const error = screen.getByRole('alert');
-    expect(error).toHaveTextContent('Zip code is required.');
+    const error = screen.getByText('Zip code is required.');
+    expect(error).not.toHaveAttribute('role');
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(error).toHaveClass(
       'text-subheadline',
       'leading-[var(--type-body-line)]',

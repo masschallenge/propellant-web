@@ -26,10 +26,11 @@ property and from `@masschallenge/propellant-web/version`.
   the dark background. The focused cell adds the critical focus outline outside its ring, so it
   stays distinct from the other cells.
 - The error hint under a field is 13px on a 22px line in `--critical`, with no leading error
-  glyph, and is announced as an alert (`role="alert"`) while it shows. It stays linked to the field
-  by `aria-describedby`. This is the shared field hint, so `TextField`, `Textarea`, `PhoneField`,
-  `DatePicker`, `ComboBox`, `PopUpButton` and `VerificationCodeInput` all change. Plain hints and
-  the `hintEnd` counter are unchanged.
+  glyph. It stays linked to the field by `aria-describedby`, so it is read with the field, and it
+  is not a live region, so several invalid fields never fire several alerts at once. This is the
+  shared field hint, so `TextField`, `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`,
+  `PopUpButton` and `VerificationCodeInput` all change. Plain hints and the `hintEnd` counter are
+  unchanged.
 - `Slider` has an 18px thumb with a 1.5px `--tint` ring over its shadow, on a 4px `--separator`
   track (`--gray-100` in light) filled with `--tint` up to the thumb. The thumb was 20px with no
   ring, on a `--fill-secondary` track. Range sliders share the new look.
@@ -46,8 +47,10 @@ property and from `@masschallenge/propellant-web/version`.
 - A stacked `Sheet` no longer pads its panel, and its close button is no longer an absolutely
   placed first child. Remove any `className` overrides that reset the panel padding or target the
   header, body, footer or close button by position.
-- The field error hint has no glyph and is a `role="alert"` region. Drop any error line you render
-  beside a field to get that look, and pass the message as the field's `hint` with `invalid`.
+- The field error hint has no glyph and is not a live region. Drop any error line you render
+  beside a field to get that look, and pass the message as the field's `hint` with `invalid`. To
+  announce an error when it appears, keep your own alert content in the hint, for example
+  `hint={<span role="alert">Zip code is required.</span>}`.
 
 ## 2.12.0 (2026-11-27)
 

@@ -96,11 +96,7 @@ export interface FieldHintProps {
 const ERROR_HINT = 'm-0 text-subheadline leading-[var(--type-body-line)] text-[var(--critical)]';
 
 export const FieldHint = ({ id, invalid = false, className, children }: FieldHintProps) => (
-  <p
-    id={id}
-    role={invalid ? 'alert' : undefined}
-    className={joinClasses(invalid ? ERROR_HINT : fieldHintTone(false), className)}
-  >
+  <p id={id} className={joinClasses(invalid ? ERROR_HINT : fieldHintTone(false), className)}>
     {children}
   </p>
 );
