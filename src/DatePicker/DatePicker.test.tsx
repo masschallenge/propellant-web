@@ -36,6 +36,33 @@ describe('DatePicker field style', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the trigger text from formatValue in place of the date style', () => {
+    const formatValue = (isoDay: string) => `Day ${isoDay}`;
+    render(
+      <DatePicker
+        label="Start date"
+        defaultValue="2026-10-01"
+        dateStyle="weekday"
+        formatValue={formatValue}
+      />,
+    );
+    expect(screen.getByRole('combobox', { name: 'Start date Day 2026-10-01' })).toBeInTheDocument();
+  });
+
+  it('formats both ends of a range with formatValue', () => {
+    render(
+      <DatePicker
+        label="Window"
+        rangeValue={['2026-10-01', '2026-11-13']}
+        onRangeChange={() => {}}
+        formatValue={(isoDay) => `Day ${isoDay}`}
+      />,
+    );
+    expect(
+      screen.getByRole('combobox', { name: 'Window Day 2026-10-01 to Day 2026-11-13' }),
+    ).toBeInTheDocument();
+  });
+
   it('keeps the short date by default', () => {
     render(<DatePicker label="Start date" defaultValue="2027-01-14" />);
     expect(screen.getByRole('combobox', { name: 'Start date Jan 14, 2027' })).toBeInTheDocument();
