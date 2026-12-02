@@ -58,6 +58,20 @@ describe('IconTile', () => {
     expect(tile).toHaveClass(background, foreground);
   });
 
+  it('draws the plain tone as a label colored 18px icon in a 36px slot with no fill', () => {
+    render(<IconTile icon={glyph} tone="plain" data-testid="tile" />);
+    const tile = screen.getByTestId('tile');
+    expect(tile).toHaveAttribute('data-tone', 'plain');
+    expect(tile).toHaveClass(
+      'bg-transparent',
+      'text-[var(--label)]',
+      'w-[var(--avatar-md)]',
+      'h-[var(--avatar-md)]',
+      '[&>svg]:w-[var(--icon-md)]',
+      '[&>svg]:h-[var(--icon-md)]',
+    );
+  });
+
   it('is teal unless a tone is named', () => {
     render(<IconTile icon={glyph} data-testid="tile" />);
     expect(screen.getByTestId('tile')).toHaveAttribute('data-tone', 'teal');
