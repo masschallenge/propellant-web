@@ -441,20 +441,25 @@ describe('DatePicker days from the next and previous month', () => {
     expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument();
   });
 
-  it('names the shown neighbour days with their month and keeps them de-emphasised', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2027, 1, 10, 12));
-    render(<DatePicker label="Date" inline defaultValue="2026-11-12" />);
-    const outsideDay = screen.getByRole('button', { name: 'December 1, 2026' });
-    const insideDay = screen.getByRole('button', { name: 'November 30, 2026' });
+  describe('with a pinned date', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
 
-    expect(outsideDay).toHaveAttribute('data-outside', 'true');
-    expect(outsideDay).toHaveClass('text-[var(--label-tertiary)]', 'cursor-pointer');
-    expect(outsideDay).not.toHaveAttribute('aria-disabled');
-    expect(outsideDay).toHaveAttribute('tabindex', '-1');
-    expect(insideDay).not.toHaveAttribute('data-outside');
-    expect(insideDay).toHaveClass('text-[var(--label)]');
-    vi.useRealTimers();
+    it('names the shown neighbour days with their month and keeps them de-emphasised', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2027, 1, 10, 12));
+      render(<DatePicker label="Date" inline defaultValue="2026-11-12" />);
+      const outsideDay = screen.getByRole('button', { name: 'December 1, 2026' });
+      const insideDay = screen.getByRole('button', { name: 'November 30, 2026' });
+
+      expect(outsideDay).toHaveAttribute('data-outside', 'true');
+      expect(outsideDay).toHaveClass('text-[var(--label-tertiary)]', 'cursor-pointer');
+      expect(outsideDay).not.toHaveAttribute('aria-disabled');
+      expect(outsideDay).toHaveAttribute('tabindex', '-1');
+      expect(insideDay).not.toHaveAttribute('data-outside');
+      expect(insideDay).toHaveClass('text-[var(--label)]');
+    });
   });
 
   it('keeps a next month day past max disabled and the view on the current month', () => {
