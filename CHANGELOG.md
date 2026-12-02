@@ -4,6 +4,47 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Sheet` takes `topOffset="md-lg"` for a 170px top offset and `topOffset="2xl"` for 220px, from
+  the new `--sheet-offset-md-lg` and `--sheet-offset-2xl` tokens, so a `placement="content"` sheet
+  can sit where the founder dialogs sit on the design board. The existing offsets and the `sm`
+  default are unchanged.
+- `assets/fonts/propellant-sans-600-latin.ttf`, Propellant Sans Semibold as TrueType, converted
+  from the shipped woff2 with no glyph changes, for image renderers that cannot read woff2 (such
+  as Open Graph share cards made with `next/og`). Import it as
+  `@masschallenge/propellant-web/assets/fonts/propellant-sans-600-latin.ttf`.
+- `PageHeader` takes `actionsAlign="end"` to sit the actions on the bottom edge of the title
+  block instead of level with its middle. The default, `center`, is unchanged.
+- `IconTile` takes `tone="plain"`: the icon in `--label` with no fill, in the same 36px slot with
+  an 18px icon, for list rows that lead with a plain icon.
+- `DatePicker` takes `formatValue`, a function from the ISO day to the trigger text, for wording
+  `dateStyle` does not cover, such as Thu, Oct 1. It replaces `dateStyle` when given and formats
+  both ends of a range. Use it instead of a read only `TextField` that opens a picker, so the
+  trigger keeps the white field, the control border, the combobox role and the keyboard support.
+- `TextField` and `ComboBox`, single and multiple, take `size="md-lg"`: a 36px control with
+  callout text and the `md` padding, from the new `--control-md-lg` token (48px on a coarse
+  pointer, between `md` at 44px and `lg` at 50px). `md` stays the default. `Textarea` has no
+  single line height, so its sizes are unchanged.
+- `VerificationCodeInput` takes `size="xs-sm"`: a 44px by 52px cell with a 22px character, from
+  the new `--code-cell-xs-sm-width`, `--code-cell-xs-sm-height` and `--code-cell-xs-sm-digit`
+  tokens. The `sm` default and the other sizes are unchanged.
+- `Sheet` takes `closeButton="plain-sm"`: the unfilled close button with a 16px glyph at a 2.2
+  stroke in `--label`, for dialogs that draw a smaller close icon. `plain` keeps its 24px glyph.
+
+### Fixed
+
+- A `placement="content"` `Sheet` now insets by the sidebar width its `AppShell` resolves. The sheet
+  is portalled to the body, and its own `data-propellant` root declared the default
+  `--sidebar-width` again, so a shell that set a narrower sidebar, such as 240px, drew its dialogs
+  off center by half the difference. The sheet now copies `--sidebar-width` and
+  `--sidebar-rail-width` from the shell onto its overlay when it opens. It copies them once, when
+  the sheet opens: if the shell's sidebar width changes while the sheet is open, the overlay keeps
+  the old width until the sheet is opened again. `AppShell` context adds `shellElement` for this.
+  Shells that keep the default 264px see no change.
+
 ## 2.13.0 (2026-12-02)
 
 ### Added

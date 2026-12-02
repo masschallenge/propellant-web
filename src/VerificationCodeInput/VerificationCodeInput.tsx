@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { FIELD_LABEL_TONE, FieldHint } from '../TextField/fieldText';
 
-export type VCSize = 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
+export type VCSize = 'xxxs' | 'xxs' | 'xs' | 'xs-sm' | 'sm' | 'md' | 'lg';
 
 export interface VerificationCodeInputProps {
   length?: number;
@@ -25,6 +25,8 @@ const CELL_SIZES: Record<VCSize, string> = {
   xxxs: 'w-[var(--control-md)] h-[var(--control-md)] text-callout rounded-[var(--corner-md)]',
   xxs: 'w-[var(--control-lg)] h-[var(--control-lg)] text-body rounded-[var(--corner-md)]',
   xs: 'w-[var(--row)] h-[var(--row)] text-title3 rounded-[var(--corner-md)]',
+  'xs-sm':
+    'w-[var(--code-cell-xs-sm-width)] h-[var(--code-cell-xs-sm-height)] text-[length:var(--code-cell-xs-sm-digit)] rounded-[var(--corner-md)]',
   sm: 'w-[var(--row-tall)] h-[var(--row-tall)] text-title1 rounded-[var(--corner-lg)]',
   md: 'w-18 h-18 text-large-title rounded-[var(--corner-lg)]',
   lg: 'w-24 h-24 text-display rounded-[var(--corner-xl)]',

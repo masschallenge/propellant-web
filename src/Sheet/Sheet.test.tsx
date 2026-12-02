@@ -490,8 +490,10 @@ describe('Sheet content placement', () => {
   it.each([
     ['sm', 'lg:pt-[var(--sheet-offset-sm)]'],
     ['md', 'lg:pt-[var(--sheet-offset-md)]'],
+    ['md-lg', 'lg:pt-[var(--sheet-offset-md-lg)]'],
     ['lg', 'lg:pt-[var(--sheet-offset-lg)]'],
     ['xl', 'lg:pt-[var(--sheet-offset-xl)]'],
+    ['2xl', 'lg:pt-[var(--sheet-offset-2xl)]'],
   ] as const)('sets the %s top offset with %s', (topOffset, padding) => {
     renderInShell(
       <Sheet open placement="content" topOffset={topOffset} title="Offset" onClose={() => {}} />,
@@ -558,6 +560,15 @@ describe('Sheet close button', () => {
     expect(glyphBox.className).toContain('h-6');
     expect(glyphBox.className).toContain('text-[var(--label)]');
     expect(close.querySelector('svg')).toHaveAttribute('stroke-width', '1.5');
+  });
+
+  it('draws a 16px glyph at stroke 2.2 on the unfilled button when plain-sm', () => {
+    render(<Sheet open closeButton="plain-sm" title="Small close" onClose={() => {}} />);
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close.className.split(' ')).toContain('bg-transparent');
+    const glyphBox = close.firstElementChild as HTMLElement;
+    expect(glyphBox).toHaveClass('w-[var(--icon-sm)]', 'h-[var(--icon-sm)]', 'text-[var(--label)]');
+    expect(close.querySelector('svg')).toHaveAttribute('stroke-width', '2.2');
   });
 
   it('still closes when plain', async () => {
@@ -718,5 +729,55 @@ describe('Sheet split layout', () => {
     expect(mediaPanel.nextElementSibling).toContainElement(
       screen.getByRole('heading', { name: 'Welcome' }),
     );
+  });
+});
+
+describe('Sheet content placement sidebar width', () => {
+  it('takes the sidebar widths the AppShell resolves, not the defaults on its own root', () => {
+    const shellWith = (isOpen: boolean) => (
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open={isOpen} placement="content" title="Narrow shell" onClose={() => {}} />
+      </AppShell>
+    );
+    const { container, rerender } = render(shellWith(false));
+    const shellRoot = container.firstElementChild as HTMLElement;
+    shellRoot.style.setProperty('--sidebar-width', '240px');
+    shellRoot.style.setProperty('--sidebar-rail-width', '48px');
+    rerender(shellWith(true));
+    const overlay = screen.getByRole('dialog', { name: 'Narrow shell' })
+      .parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('240px');
+    expect(overlay.style.getPropertyValue('--sidebar-rail-width')).toBe('48px');
+  });
+
+  it('leaves a centered sheet in a shell without copied widths', () => {
+    const { container, rerender } = render(
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open={false} title="Centered" onClose={() => {}} />
+      </AppShell>,
+    );
+    (container.firstElementChild as HTMLElement).style.setProperty('--sidebar-width', '240px');
+    rerender(
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open title="Centered" onClose={() => {}} />
+      </AppShell>,
+    );
+    const overlay = screen.getByRole('dialog', { name: 'Centered' }).parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('');
+  });
+});
+
+describe('Sheet content placement sidebar width on mount', () => {
+  it('copies the shell widths when the sheet is open as the shell mounts', () => {
+    render(
+      <div style={{ '--sidebar-width': '240px' } as React.CSSProperties}>
+        <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+          <Sheet open placement="content" title="Open on mount" onClose={() => {}} />
+        </AppShell>
+      </div>,
+    );
+    const overlay = screen.getByRole('dialog', { name: 'Open on mount' })
+      .parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('240px');
   });
 });

@@ -10,7 +10,8 @@ export type IconTileTone =
   | 'online'
   | 'pitch'
   | 'cohort'
-  | 'closed';
+  | 'closed'
+  | 'plain';
 
 export type IconTileSize = 'md' | 'lg';
 
@@ -33,6 +34,7 @@ const TONES: Record<IconTileTone, string> = {
   pitch: 'bg-[var(--icon-tile-pitch-bg)] text-[var(--icon-tile-pitch-fg)]',
   cohort: 'bg-[var(--icon-tile-cohort-bg)] text-[var(--icon-tile-cohort-fg)]',
   closed: 'bg-[var(--icon-tile-closed-bg)] text-[var(--icon-tile-closed-fg)]',
+  plain: 'bg-transparent text-[var(--label)]',
 };
 
 const SIZES: Record<IconTileSize, string> = {

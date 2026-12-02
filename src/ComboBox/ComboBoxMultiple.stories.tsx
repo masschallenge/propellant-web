@@ -34,7 +34,7 @@ const meta = {
   },
   args: { label: 'Industries', placeholder: 'Choose industries', options, onChange: fn() },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], ...appearance },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     panelWidth: { control: 'inline-radio', options: ['trigger', 'content'], ...appearance },
     searchable: { control: 'boolean', ...appearance },
     chipTone: { control: 'inline-radio', options: ['neutral', 'tint'], ...appearance },

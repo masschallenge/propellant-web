@@ -44,6 +44,7 @@ export interface DatePickerProps {
   required?: boolean;
   hideLabel?: boolean;
   dateStyle?: DatePickerDateStyle;
+  formatValue?: (isoDay: string) => string;
   fullWidth?: boolean;
   className?: string;
 }
@@ -156,6 +157,7 @@ export const DatePicker = ({
   required = false,
   hideLabel = false,
   dateStyle = 'short',
+  formatValue,
   fullWidth = false,
   className,
 }: DatePickerProps) => {
@@ -783,12 +785,14 @@ export const DatePicker = ({
   const calendarHost = <div ref={calendarRef}>{calendar}</div>;
   if (inline) return <div className={className}>{calendarHost}</div>;
 
+  const formatDay = (isoDay: string) =>
+    formatValue ? formatValue(isoDay) : formatTriggerDate(isoDay, dateStyle);
   const triggerText = isRange
     ? rangeStart
-      ? `${formatTriggerDate(rangeStart, dateStyle)} to ${rangeEnd ? formatTriggerDate(rangeEnd, dateStyle) : '…'}`
+      ? `${formatDay(rangeStart)} to ${rangeEnd ? formatDay(rangeEnd) : '…'}`
       : placeholder
     : currentValue
-      ? formatTriggerDate(currentValue, dateStyle)
+      ? formatDay(currentValue)
       : placeholder;
   const isShowingClear = clearable && !isRange && !disabled && Boolean(currentValue);
 

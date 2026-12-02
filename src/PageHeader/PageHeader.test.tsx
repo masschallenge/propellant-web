@@ -31,6 +31,24 @@ describe('PageHeader', () => {
     expect(actions?.className).toContain('ml-auto');
   });
 
+  it('centers the actions on the title block unless asked to align them to its end', () => {
+    const { rerender } = render(
+      <PageHeader title="Judges" actions={<button type="button">Invite judges</button>} />,
+    );
+    const actionsOf = () => screen.getByRole('button', { name: 'Invite judges' }).parentElement;
+    expect(actionsOf()).toHaveClass('ml-auto', 'self-center');
+    expect(actionsOf()).not.toHaveClass('self-end');
+    rerender(
+      <PageHeader
+        title="Judges"
+        actionsAlign="end"
+        actions={<button type="button">Invite judges</button>}
+      />,
+    );
+    expect(actionsOf()).toHaveClass('ml-auto', 'self-end');
+    expect(actionsOf()).not.toHaveClass('self-center');
+  });
+
   it('runs the back action', async () => {
     const user = userEvent.setup();
     const onBack = vi.fn();

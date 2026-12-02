@@ -6,6 +6,7 @@ import { TokenTable } from '../parts/TokenTable';
 const SIZE_TOKENS = [
   '--control-sm',
   '--control-md',
+  '--control-md-lg',
   '--control-lg',
   '--hit-target',
   '--target-minimum',

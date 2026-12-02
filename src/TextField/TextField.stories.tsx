@@ -19,6 +19,7 @@ const meta = {
       description: {
         component: [
           'Single-line text input with label, hint, icons, addons, password toggle, stepper, tags, and file upload.',
+          'Sizes run `sm` (28px, subheadline), `md` (32px, callout, the default), `md-lg` (36px, callout) and `lg` (40px, body), from the `--control-*` tokens.',
           'Inline tags commit on Enter, comma or blur. `onTagAdd` can rewrite a draft or refuse it by returning `null`, which keeps the draft so the field can show an invalid hint. `getTagLabel` and `getTagIcon` show a name and a leading icon, such as an avatar, for a tag value such as an email. `visibleTagLimit` shows only the first tags and a button that reveals the rest.',
           '`readOnly` fields sit on a gray fill with the text at full strength, and `locked` adds a trailing lock for values the person cannot change.',
           '',
@@ -29,7 +30,7 @@ const meta = {
   },
   args: { label: 'Work email', placeholder: 'judge@example.com', size: 'md' },
   argTypes: {
-    size: { control: 'inline-radio', options: SIZES, ...appearance },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     emphasis: { control: 'inline-radio', options: ['default', 'strong'], ...appearance },
     required: { control: 'boolean', ...state },
     invalid: { control: 'boolean', ...state },

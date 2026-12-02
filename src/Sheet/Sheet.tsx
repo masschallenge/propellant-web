@@ -12,8 +12,8 @@ export type SheetTone = 'neutral' | 'info' | 'success' | 'warning' | 'critical';
 export type SheetSize = 'sm' | 'md' | 'md-wide' | 'lg' | 'xl' | 'full';
 export type SheetLayout = 'stacked' | 'horizontal' | 'split' | 'sectioned';
 export type SheetPlacement = 'center' | 'side' | 'content';
-export type SheetTopOffset = 'sm' | 'md' | 'lg' | 'xl';
-export type SheetCloseButton = 'gray' | 'plain';
+export type SheetTopOffset = 'sm' | 'md' | 'md-lg' | 'lg' | 'xl' | '2xl';
+export type SheetCloseButton = 'gray' | 'plain' | 'plain-sm';
 export type SheetHeader = 'default' | 'divided';
 
 export interface SheetProps {
@@ -86,8 +86,10 @@ const SIDE_WIDTH: Record<SheetSize, string> = {
 const TOP_OFFSET: Record<SheetTopOffset, string> = {
   sm: 'lg:pt-[var(--sheet-offset-sm)]',
   md: 'lg:pt-[var(--sheet-offset-md)]',
+  'md-lg': 'lg:pt-[var(--sheet-offset-md-lg)]',
   lg: 'lg:pt-[var(--sheet-offset-lg)]',
   xl: 'lg:pt-[var(--sheet-offset-xl)]',
+  '2xl': 'lg:pt-[var(--sheet-offset-2xl)]',
 };
 
 type ShellSidebar = 'pinned' | 'rail' | 'none';
@@ -96,6 +98,16 @@ const shellSidebarOf = (shell: AppShellContextValue): ShellSidebar => {
   if (!shell.hasSidebar) return 'none';
   if (shell.isRail) return 'rail';
   return shell.isCollapsed ? 'none' : 'pinned';
+};
+
+const SHELL_WIDTH_PROPERTIES = ['--sidebar-width', '--sidebar-rail-width'] as const;
+
+const copyShellWidths = (shellElement: HTMLElement, overlay: HTMLElement) => {
+  const shellStyle = getComputedStyle(shellElement);
+  for (const property of SHELL_WIDTH_PROPERTIES) {
+    const width = shellStyle.getPropertyValue(property).trim();
+    if (width) overlay.style.setProperty(property, width);
+  }
 };
 
 const CONTENT_INSET: Record<ShellSidebar, string | false> = {
@@ -138,6 +150,15 @@ const CLOSE_BUTTON: Record<SheetCloseButton, CloseButtonLook> = {
     glyph: (
       <span className="flex w-6 h-6 text-[var(--label)]">
         <CloseGlyph strokeWidth="1.5" className="w-full h-full" />
+      </span>
+    ),
+  },
+  'plain-sm': {
+    variant: 'plain',
+    size: 'sm',
+    glyph: (
+      <span className="flex w-[var(--icon-sm)] h-[var(--icon-sm)] text-[var(--label)]">
+        <CloseGlyph strokeWidth="2.2" className="w-full h-full" />
       </span>
     ),
   },
@@ -220,6 +241,14 @@ export const Sheet = ({
   React.useEffect(() => {
     latestOnCloseRef.current = onClose;
   });
+
+  const shellElement = shell?.shellElement;
+  const isContentInShell = placement === 'content' && Boolean(shell);
+  React.useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!open || !isContentInShell || !shellElement || !overlay) return;
+    copyShellWidths(shellElement, overlay);
+  }, [open, isContentInShell, shellElement]);
 
   React.useEffect(() => {
     if (!open) return;

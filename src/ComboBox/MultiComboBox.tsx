@@ -30,7 +30,7 @@ export interface MultiComboBoxOption {
   marker?: MultiComboBoxOptionMarker;
 }
 
-type MultiComboBoxSize = 'sm' | 'md' | 'lg';
+type MultiComboBoxSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
 export type MultiComboBoxChipTone = 'neutral' | 'tint';
 
@@ -61,6 +61,7 @@ export interface MultiComboBoxProps {
 const FIELD_SIZES: Record<MultiComboBoxSize, string> = {
   sm: 'min-h-[var(--control-sm)] text-subheadline',
   md: 'min-h-[var(--control-md)] text-callout',
+  'md-lg': 'min-h-[var(--control-md-lg)] text-callout',
   lg: 'min-h-[var(--control-lg)] text-body',
 };
 
