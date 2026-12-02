@@ -55,7 +55,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'In app title region: an optional flat cover and back button, a large title in label color, supporting meta and a subtitle in secondary text, an avatar with a verified mark, and actions on the trailing side.',
+          'In app title region: an optional flat cover and back button, a large title in label color, supporting meta and a subtitle in secondary text, an avatar with a verified mark, and actions on the trailing side. Actions sit level with the middle of the title block by default; `actionsAlign="end"` sits them on its bottom edge.',
           'Framed (a white group), centered, and divided (a hairline under the header) treatments. Titles are never tinted and never set in capitals.',
           '',
           "Import: `import { PageHeader } from '@masschallenge/propellant-web'`",
@@ -86,6 +86,7 @@ const meta = {
     centered: { control: 'boolean', ...appearance },
     framed: { control: 'boolean', ...appearance },
     divided: { control: 'boolean', ...appearance },
+    actionsAlign: { control: 'inline-radio', options: ['center', 'end'], ...appearance },
     onBack: { ...events },
     leading: hide,
     above: hide,

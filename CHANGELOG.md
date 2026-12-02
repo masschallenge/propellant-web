@@ -16,6 +16,8 @@ property and from `@masschallenge/propellant-web/version`.
   from the shipped woff2 with no glyph changes, for image renderers that cannot read woff2 (such
   as Open Graph share cards made with `next/og`). Import it as
   `@masschallenge/propellant-web/assets/fonts/propellant-sans-600-latin.ttf`.
+- `PageHeader` takes `actionsAlign="end"` to sit the actions on the bottom edge of the title
+  block instead of level with its middle. The default, `center`, is unchanged.
 
 ## 2.13.0 (2026-12-02)
 

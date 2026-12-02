@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { imageFitClass } from '../internal/imageFit';
 
+export type PageHeaderActionsAlign = 'center' | 'end';
+
 export interface PageHeaderProps {
   title: string;
   leading?: ReactNode;
@@ -16,6 +18,7 @@ export interface PageHeaderProps {
   avatarAlt?: string;
   verified?: boolean;
   actions?: ReactNode;
+  actionsAlign?: PageHeaderActionsAlign;
   toolbar?: ReactNode;
   centered?: boolean;
   framed?: boolean;
@@ -25,6 +28,11 @@ export interface PageHeaderProps {
 
 const joinClasses = (...names: (string | false | null | undefined)[]) =>
   names.filter(Boolean).join(' ');
+
+const ACTIONS_ALIGN: Record<PageHeaderActionsAlign, string> = {
+  center: 'self-center',
+  end: 'self-end',
+};
 
 const BackGlyph = () => (
   <svg
@@ -52,6 +60,7 @@ export const PageHeader = ({
   avatarAlt = '',
   verified = false,
   actions,
+  actionsAlign = 'center',
   toolbar,
   centered = false,
   framed = false,
@@ -169,7 +178,8 @@ export const PageHeader = ({
             <div
               className={joinClasses(
                 'flex gap-2 flex-wrap flex-none items-center',
-                !centered && 'ml-auto self-center',
+                !centered && 'ml-auto',
+                !centered && ACTIONS_ALIGN[actionsAlign],
               )}
             >
               {actions}
