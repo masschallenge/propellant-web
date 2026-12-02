@@ -40,6 +40,8 @@ const meta = {
           '',
           'The default stacked sheet is split into a header, a body and a footer, each padded on its own: the header 18px 20px 6px 24px with the title and a transparent 32px close button in `--label-secondary` in one row, the body 12px 24px 8px, and the footer 16px 24px 20px under a hairline, with its actions 8px apart. Without a footer, the last section closes the panel with 24px of padding.',
           '',
+          '`footerDivider={false}` drops the hairline above the stacked footer, for short confirmations whose actions sit straight under the text. `descriptionPlacement="body"` moves the description out of the header into the body as a 15px paragraph in `--label`, 16px above any children, and the dialog stays described by it. Together they draw a confirmation such as withdrawing an application. The defaults, a hairline and the description in the header, are unchanged.',
+          '',
           '`closeButton="plain"` draws the close button without a fill, with a 24px glyph at a 1.5 stroke, for sheets whose header reads lighter. `closeButton="plain-sm"` is the same unfilled button with a 16px glyph at a 2.2 stroke. `closeButton="gray"` draws the filled gray button, the default in the horizontal, split and sectioned layouts and the divided header.',
           '',
           '`header="divided"` draws a stacked sheet\'s header as one row: the icon on the left, a 17px title over a 13px sub line, and the close button on the right, with a separator between the header and the body. It suits reading sheets such as a message or an announcement. The default header is unchanged, and the horizontal and split layouts ignore it.',
@@ -95,6 +97,8 @@ const meta = {
       ...appearance,
     },
     header: { control: 'inline-radio', options: ['default', 'divided'], ...appearance },
+    descriptionPlacement: { control: 'inline-radio', options: ['header', 'body'], ...appearance },
+    footerDivider: { control: 'boolean', ...appearance },
     eyebrow: { control: 'text', ...content },
     title: { control: 'text', ...content },
     description: { control: 'text', ...content },
@@ -331,6 +335,31 @@ export const PlainCloseButton: Story = {
   },
   render: (args) => (
     <div className="relative w-[640px] h-[360px]">
+      <Sheet {...args} />
+    </div>
+  ),
+};
+
+export const Confirm: Story = {
+  args: {
+    open: true,
+    inline: true,
+    hideIcon: true,
+    title: 'Withdraw your application?',
+    description: "CareLoop leaves HealthTech Traction 2027 and won't pitch on Dec 8 to 9.",
+    descriptionPlacement: 'body',
+    footerDivider: false,
+    footer: (
+      <>
+        <Button variant="gray">Cancel</Button>
+        <Button variant="tinted" destructive>
+          Withdraw
+        </Button>
+      </>
+    ),
+  },
+  render: (args) => (
+    <div className="relative w-[640px] h-[320px]">
       <Sheet {...args} />
     </div>
   ),
