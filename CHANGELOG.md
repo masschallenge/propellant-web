@@ -18,6 +18,54 @@ property and from `@masschallenge/propellant-web/version`.
 - `Popover` takes `width="wide"` for a 26rem panel and `flush` to drop the panel padding for edge
   to edge rows. The default, a padded 20rem panel, is unchanged.
 
+### Changed
+
+- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
+  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
+  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
+  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
+  well as centered ones. The close button sits at the end of the header row as a transparent 32px
+  button in `--label-secondary`; the title stays left aligned and is centered vertically against
+  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
+  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
+  `closeButton="gray"` brings it back on a stacked sheet.
+- `VerificationCodeInput` with `invalid` rings every cell in a 2px line, not a 1px `--critical`
+  line, so a wrong code reads at a glance. The new `--field-ring-critical` token is
+  `--critical-solid` in light and `--critical` in dark, where `--critical-solid` falls under 3:1 on
+  the dark background. The focused cell adds the critical focus outline outside its ring, so it
+  stays distinct from the other cells.
+- An invalid field matches the invalid code cells: the shared field shell draws a 2px
+  `--field-ring-critical` ring instead of a 1px `--critical` line, and a focused or open invalid
+  field keeps that ring and adds the 2px critical focus outline outside it, 2px away. This is the
+  shared field shell, so `TextField`, `Textarea`, `PhoneField`, `DatePicker`, `ComboBox` and
+  `PopUpButton` all change.
+- The error hint under a field is 13px on a 22px line in `--critical`, with no leading error
+  glyph. It stays linked to the field by `aria-describedby`, so it is read with the field, and it
+  is not a live region, so several invalid fields never fire several alerts at once. This is the
+  shared field hint, so `TextField`, `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`,
+  `PopUpButton` and `VerificationCodeInput` all change. Plain hints and the `hintEnd` counter are
+  unchanged.
+- `Slider` has an 18px thumb with a 1.5px `--tint` ring over its shadow, on a 4px `--separator`
+  track (`--gray-100` in light) filled with `--tint` up to the thumb. The thumb was 20px with no
+  ring, on a `--fill-secondary` track. Range sliders share the new look.
+
+### Upgrade notes
+
+- A stacked `Sheet`, in any placement, no longer pads its panel, and its close button is no
+  longer an absolutely placed first child. These patterns break and must be removed:
+  - footers that cancel the old 24px panel padding with negative margins, for example
+    `-mx-6 -mb-6`;
+  - selectors that reach the close button or the header by position, for example
+    `[&>span:first-child]`;
+  - any other `className` override that resets the panel padding.
+- `closeButton` no longer defaults to `'gray'` on a stacked `Sheet`; it is the transparent
+  secondary button. Pass `closeButton="gray"` for the old look. The horizontal, split and sectioned
+  layouts and `header="divided"` keep the gray default.
+- The field error hint has no glyph and is not a live region. Drop any error line you render
+  beside a field to get that look, and pass the message as the field's `hint` with `invalid`. To
+  announce an error when it appears, keep your own alert content in the hint, for example
+  `hint={<span role="alert">Zip code is required.</span>}`.
+
 ## 2.12.0 (2026-11-27)
 
 ### Added

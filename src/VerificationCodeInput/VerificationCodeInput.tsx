@@ -30,6 +30,11 @@ const CELL_SIZES: Record<VCSize, string> = {
   lg: 'w-24 h-24 text-display rounded-[var(--corner-xl)]',
 };
 
+const INVALID_CELL = joinClasses(
+  'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
+  'focus:outline-[length:var(--focus-width)] focus:outline-solid focus:outline-offset-[var(--focus-offset)] focus:outline-[var(--focus-color-critical)]',
+);
+
 const CODE_CHARACTER = /[^0-9a-zA-Z]/g;
 
 const WHOLE_CODE_INPUT_TYPES = new Set([
@@ -137,7 +142,7 @@ export const VerificationCodeInput = ({
             'transition-shadow duration-[var(--duration-fade)] ease-[var(--ease-standard)]',
             CELL_SIZES[size],
             invalid
-              ? 'shadow-[inset_0_0_0_var(--hairline)_var(--critical)] focus:shadow-[inset_0_0_0_var(--stroke-strong)_var(--focus-color-critical)]'
+              ? INVALID_CELL
               : 'shadow-[inset_0_0_0_var(--hairline)_var(--control-border)] focus:shadow-[inset_0_0_0_var(--stroke-strong)_var(--focus-color)]',
             disabled && 'cursor-not-allowed',
           )}

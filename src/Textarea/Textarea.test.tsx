@@ -67,7 +67,7 @@ describe('Textarea field shell', () => {
     const { rerender } = render(<Textarea label="Bio" invalid hint="Add a short bio." />);
     const field = screen.getByRole('textbox', { name: 'Bio' });
     expect(field.closest('.propellant-field')).toHaveAttribute('data-invalid', 'true');
-    expect(screen.getByText('Add a short bio.').querySelector('svg')).not.toBeNull();
+    expect(field).toHaveAccessibleDescription('Add a short bio.');
     rerender(<Textarea label="Bio" />);
     expect(
       screen.getByRole('textbox', { name: 'Bio' }).closest('.propellant-field'),

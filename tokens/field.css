@@ -1,0 +1,7 @@
+:root {
+  --field-ring-critical: var(--critical-solid);
+}
+
+[data-theme='dark'] {
+  --field-ring-critical: var(--critical);
+}

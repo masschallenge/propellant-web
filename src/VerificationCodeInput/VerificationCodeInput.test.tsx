@@ -156,4 +156,27 @@ describe('VerificationCodeInput', () => {
     expect(cell).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('Check your email.')).toHaveClass('text-[var(--critical)]');
   });
+
+  it('rings every cell in the solid critical color when the code is wrong', () => {
+    render(<VerificationCodeInput length={4} defaultValue="48" invalid />);
+    const cells = screen.getAllByRole('textbox');
+    expect(cells).toHaveLength(4);
+    for (const cell of cells) {
+      expect(cell).toHaveClass(
+        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
+        'focus:outline-[var(--focus-color-critical)]',
+      );
+      expect(cell).not.toHaveClass('shadow-[inset_0_0_0_var(--hairline)_var(--critical)]');
+    }
+  });
+
+  it('keeps the quiet control border on every cell when the code is not wrong', () => {
+    render(<VerificationCodeInput length={2} />);
+    for (const cell of screen.getAllByRole('textbox')) {
+      expect(cell).toHaveClass('shadow-[inset_0_0_0_var(--hairline)_var(--control-border)]');
+      expect(cell).not.toHaveClass(
+        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
+      );
+    }
+  });
 });

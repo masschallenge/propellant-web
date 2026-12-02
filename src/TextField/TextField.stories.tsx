@@ -60,7 +60,11 @@ export const Sizes: Story = {
   ),
 };
 export const Invalid: Story = {
-  args: { invalid: true, hint: 'Enter an email address like judge@example.com.' },
+  args: {
+    invalid: true,
+    defaultValue: 'maya.patel@ardenhealth',
+    hint: 'Enter a full email address, like name@example.org.',
+  },
 };
 export const WithHint: Story = {
   args: { hint: 'We send round reminders to this address.' },

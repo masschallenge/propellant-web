@@ -118,10 +118,23 @@ const CloseGlyph = ({ strokeWidth, className }: { strokeWidth: string; className
   </svg>
 );
 
-const CLOSE_BUTTON: Record<SheetCloseButton, { variant: 'gray' | 'plain'; glyph: ReactNode }> = {
-  gray: { variant: 'gray', glyph: <CloseGlyph strokeWidth="2.2" /> },
+interface CloseButtonLook {
+  variant: 'gray' | 'plain';
+  size: 'sm' | 'md';
+  glyph: ReactNode;
+}
+
+const QUIET_CLOSE_BUTTON: CloseButtonLook = {
+  variant: 'plain',
+  size: 'md',
+  glyph: <CloseGlyph strokeWidth="2.2" />,
+};
+
+const CLOSE_BUTTON: Record<SheetCloseButton, CloseButtonLook> = {
+  gray: { variant: 'gray', size: 'sm', glyph: <CloseGlyph strokeWidth="2.2" /> },
   plain: {
     variant: 'plain',
+    size: 'sm',
     glyph: (
       <span className="flex w-6 h-6 text-[var(--label)]">
         <CloseGlyph strokeWidth="1.5" className="w-full h-full" />
@@ -136,7 +149,7 @@ const SECTION_SEPARATOR = 'border-solid border-[var(--separator)]';
 
 const HEADING_TYPE: Record<SheetHeader, { wrapper: string; title: string; description: string }> = {
   default: {
-    wrapper: 'flex flex-col gap-1 min-w-0 pr-10',
+    wrapper: 'flex flex-col gap-1 min-w-0',
     title: 'text-title2',
     description: 'text-callout',
   },
@@ -148,9 +161,23 @@ const HEADING_TYPE: Record<SheetHeader, { wrapper: string; title: string; descri
 };
 
 const FOOTER_LAYOUT = {
-  row: 'flex flex-col-reverse gap-2 [&>*]:w-full sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3 sm:[&>*]:w-auto',
+  row: 'flex flex-col-reverse gap-2 [&>*]:w-full sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:[&>*]:w-auto',
   wide: 'flex flex-col-reverse gap-2 [&>*]:w-full',
 };
+
+const FOOTER_ROW_WIDE_GAP = 'sm:gap-3';
+
+const STACKED_SECTION = {
+  header:
+    'shrink-0 flex items-start gap-3 pt-[calc(var(--space-4)+var(--space-0-5))] pr-[var(--space-5)] pl-[var(--space-6)]',
+  headingColumn: 'flex-1 min-w-0 min-h-[var(--control-md)] flex flex-col justify-center gap-3',
+  body: 'px-[var(--space-6)] pt-[var(--space-3)]',
+  footer:
+    'shrink-0 px-[var(--space-6)] pt-[var(--space-4)] pb-[var(--space-5)] border-t-[length:var(--hairline)]',
+  closingEdge: 'pb-[var(--space-6)]',
+  headerEdge: 'pb-[var(--space-1-5)]',
+  bodyEdge: 'pb-[var(--space-2)]',
+} as const;
 
 const isTabbable = (element: HTMLElement) =>
   element.tabIndex >= 0 &&
@@ -176,7 +203,7 @@ export const Sheet = ({
   size = 'md',
   placement = 'center',
   topOffset = 'sm',
-  closeButton = 'gray',
+  closeButton,
   header = 'default',
   role = 'dialog',
   inline = false,
@@ -292,29 +319,37 @@ export const Sheet = ({
     </span>
   ) : null;
 
+  const isSectioned = layout === 'sectioned';
+  const isDividedHeader = header === 'divided' && layout === 'stacked';
+  const isStackedDefault = layout === 'stacked' && !isDividedHeader;
+
+  const closeLook = closeButton
+    ? CLOSE_BUTTON[closeButton]
+    : isStackedDefault
+      ? QUIET_CLOSE_BUTTON
+      : CLOSE_BUTTON.gray;
+
   const closeButtonNode = (
     <IconButton
-      variant={CLOSE_BUTTON[closeButton].variant}
-      size="sm"
+      variant={closeLook.variant}
+      size={closeLook.size}
       aria-label="Close"
       onClick={onClose}
     >
-      {CLOSE_BUTTON[closeButton].glyph}
+      {closeLook.glyph}
     </IconButton>
   );
 
-  const isSectioned = layout === 'sectioned';
-  const isDividedHeader = header === 'divided' && layout === 'stacked';
+  const hasFloatingClose = !isDividedHeader && !isSectioned && !isStackedDefault;
 
-  const closeControl =
-    isDividedHeader || isSectioned ? null : (
-      <span className="absolute top-4 right-4 z-[2] flex">{closeButtonNode}</span>
-    );
+  const closeControl = hasFloatingClose ? (
+    <span className="absolute top-4 right-4 z-[2] flex">{closeButtonNode}</span>
+  ) : null;
 
   const headingType = HEADING_TYPE[isDividedHeader || isSectioned ? 'divided' : 'default'];
 
   const heading = (
-    <div className={headingType.wrapper}>
+    <div className={joinClasses(headingType.wrapper, hasFloatingClose && 'pr-10')}>
       {eyebrow ? (
         <span className="text-subheadline text-[var(--label-secondary)]">{eyebrow}</span>
       ) : null}
@@ -362,7 +397,14 @@ export const Sheet = ({
   const scrollsBody = (layout === 'stacked' || isSectioned) && (size !== 'full' || isSide);
 
   const footerNode = footer ? (
-    <div className={joinClasses(FOOTER_LAYOUT[footerLayout], scrollsBody && 'shrink-0')}>
+    <div
+      className={joinClasses(
+        FOOTER_LAYOUT[footerLayout],
+        footerLayout === 'row' && !isStackedDefault && FOOTER_ROW_WIDE_GAP,
+        isStackedDefault && joinClasses(STACKED_SECTION.footer, SECTION_SEPARATOR),
+        scrollsBody && 'shrink-0',
+      )}
+    >
       {footer}
     </div>
   ) : null;
@@ -372,13 +414,34 @@ export const Sheet = ({
       className={joinClasses(
         'text-callout text-[var(--label)]',
         size === 'full' && !isSide && 'flex-1 min-h-0 flex flex-col',
-        scrollsBody && 'min-h-0 overflow-y-auto -m-1 p-1',
+        scrollsBody && 'min-h-0 overflow-y-auto',
+        scrollsBody && !isStackedDefault && '-m-1 p-1',
+        isStackedDefault &&
+          joinClasses(
+            STACKED_SECTION.body,
+            footer ? STACKED_SECTION.bodyEdge : STACKED_SECTION.closingEdge,
+          ),
         isSide && 'flex-1',
       )}
     >
       {children}
     </div>
   ) : null;
+
+  const stackedHeader = (
+    <div
+      className={joinClasses(
+        STACKED_SECTION.header,
+        children || footer ? STACKED_SECTION.headerEdge : STACKED_SECTION.closingEdge,
+      )}
+    >
+      <div className={STACKED_SECTION.headingColumn}>
+        {lead}
+        {heading}
+      </div>
+      <span className="flex-none flex">{closeButtonNode}</span>
+    </div>
+  );
 
   const content = isSectioned ? (
     <>
@@ -402,6 +465,7 @@ export const Sheet = ({
             'shrink-0 py-[var(--space-4)] px-[var(--space-6)] bg-[var(--bg-elevated)] border-t-[length:var(--hairline)]',
             SECTION_SEPARATOR,
             FOOTER_LAYOUT[footerLayout],
+            footerLayout === 'row' && FOOTER_ROW_WIDE_GAP,
           )}
         >
           {footer}
@@ -430,14 +494,7 @@ export const Sheet = ({
     </div>
   ) : (
     <>
-      {isDividedHeader ? (
-        dividedHeading
-      ) : (
-        <div className="shrink-0 flex flex-col gap-3">
-          {lead}
-          {heading}
-        </div>
-      )}
+      {isDividedHeader ? dividedHeading : stackedHeader}
       {body}
       {footerNode}
     </>
@@ -478,7 +535,8 @@ export const Sheet = ({
         data-placement={shownPlacement}
         className={joinClasses(
           'relative w-full flex flex-col outline-none bg-[var(--bg-elevated)] shadow-[var(--shadow-sheet)]',
-          isSectioned ? 'overflow-hidden' : joinClasses('gap-5', PANEL_EDGE.padding),
+          isSectioned && 'overflow-hidden',
+          hasFloatingClose || isDividedHeader ? joinClasses('gap-5', PANEL_EDGE.padding) : false,
           isSide
             ? joinClasses('h-full max-w-none', SIDE_WIDTH[size])
             : joinClasses('rounded-[var(--corner-xl)]', WIDTH[size]),
