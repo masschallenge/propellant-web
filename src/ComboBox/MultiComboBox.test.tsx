@@ -315,3 +315,29 @@ describe('MultiComboBox md-lg size', () => {
     expect(field).toHaveClass('min-h-[var(--control-md-lg)]', 'text-callout');
   });
 });
+
+describe('MultiComboBox aria-describedby', () => {
+  it('adds the app description ahead of its own hint', () => {
+    render(
+      <>
+        <p id="carried-note">From your Traction 2026 application</p>
+        <MultiComboBox
+          ariaLabel="Care settings"
+          hint="Pick any."
+          aria-describedby="carried-note"
+          options={OPTIONS}
+        />
+      </>,
+    );
+    expect(screen.getByRole('combobox', { name: 'Care settings' })).toHaveAccessibleDescription(
+      'From your Traction 2026 application Pick any.',
+    );
+  });
+
+  it('stays undescribed without a hint or an app description', () => {
+    render(<MultiComboBox ariaLabel="Care settings" options={OPTIONS} />);
+    expect(screen.getByRole('combobox', { name: 'Care settings' })).not.toHaveAttribute(
+      'aria-describedby',
+    );
+  });
+});

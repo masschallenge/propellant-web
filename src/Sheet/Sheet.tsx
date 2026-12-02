@@ -15,6 +15,7 @@ export type SheetPlacement = 'center' | 'side' | 'content';
 export type SheetTopOffset = 'sm' | 'md' | 'md-lg' | 'lg' | 'xl' | '2xl';
 export type SheetCloseButton = 'gray' | 'plain' | 'plain-sm';
 export type SheetHeader = 'default' | 'divided';
+export type SheetDescriptionPlacement = 'header' | 'body';
 
 export interface SheetProps {
   open: boolean;
@@ -22,6 +23,7 @@ export interface SheetProps {
   title?: ReactNode;
   eyebrow?: ReactNode;
   description?: ReactNode;
+  descriptionPlacement?: SheetDescriptionPlacement;
   tone?: SheetTone;
   icon?: ReactNode;
   hideIcon?: boolean;
@@ -30,6 +32,7 @@ export interface SheetProps {
   media?: ReactNode;
   footer?: ReactNode;
   footerLayout?: 'row' | 'wide';
+  footerDivider?: boolean;
   role?: 'dialog' | 'alertdialog';
   size?: SheetSize;
   placement?: SheetPlacement;
@@ -193,8 +196,8 @@ const STACKED_SECTION = {
     'shrink-0 flex items-start gap-3 pt-[calc(var(--space-4)+var(--space-0-5))] pr-[var(--space-5)] pl-[var(--space-6)]',
   headingColumn: 'flex-1 min-w-0 min-h-[var(--control-md)] flex flex-col justify-center gap-3',
   body: 'px-[var(--space-6)] pt-[var(--space-3)]',
-  footer:
-    'shrink-0 px-[var(--space-6)] pt-[var(--space-4)] pb-[var(--space-5)] border-t-[length:var(--hairline)]',
+  footer: 'shrink-0 px-[var(--space-6)] pt-[var(--space-4)] pb-[var(--space-5)]',
+  footerRule: 'border-t-[length:var(--hairline)]',
   closingEdge: 'pb-[var(--space-6)]',
   headerEdge: 'pb-[var(--space-1-5)]',
   bodyEdge: 'pb-[var(--space-2)]',
@@ -213,6 +216,7 @@ export const Sheet = ({
   title,
   eyebrow,
   description,
+  descriptionPlacement = 'header',
   tone = 'info',
   icon,
   hideIcon = false,
@@ -221,6 +225,7 @@ export const Sheet = ({
   media,
   footer,
   footerLayout = 'row',
+  footerDivider = true,
   size = 'md',
   placement = 'center',
   topOffset = 'sm',
@@ -349,6 +354,7 @@ export const Sheet = ({
   ) : null;
 
   const isSectioned = layout === 'sectioned';
+  const isDescriptionInBody = Boolean(description) && descriptionPlacement === 'body';
   const isDividedHeader = header === 'divided' && layout === 'stacked';
   const isStackedDefault = layout === 'stacked' && !isDividedHeader;
 
@@ -393,7 +399,7 @@ export const Sheet = ({
           {title}
         </h2>
       ) : null}
-      {description ? (
+      {description && !isDescriptionInBody ? (
         <p
           id={descriptionId}
           className={joinClasses(
@@ -430,7 +436,11 @@ export const Sheet = ({
       className={joinClasses(
         FOOTER_LAYOUT[footerLayout],
         footerLayout === 'row' && !isStackedDefault && FOOTER_ROW_WIDE_GAP,
-        isStackedDefault && joinClasses(STACKED_SECTION.footer, SECTION_SEPARATOR),
+        isStackedDefault &&
+          joinClasses(
+            STACKED_SECTION.footer,
+            footerDivider && joinClasses(STACKED_SECTION.footerRule, SECTION_SEPARATOR),
+          ),
         scrollsBody && 'shrink-0',
       )}
     >
@@ -438,10 +448,22 @@ export const Sheet = ({
     </div>
   ) : null;
 
-  const body = children ? (
+  const bodyContent = isDescriptionInBody ? (
+    <>
+      <p id={descriptionId} className="m-0 text-body text-[var(--label)] [overflow-wrap:anywhere]">
+        {description}
+      </p>
+      {children}
+    </>
+  ) : (
+    children
+  );
+
+  const body = bodyContent ? (
     <div
       className={joinClasses(
         'text-callout text-[var(--label)]',
+        isDescriptionInBody && 'flex flex-col gap-[var(--space-4)]',
         size === 'full' && !isSide && 'flex-1 min-h-0 flex flex-col',
         scrollsBody && 'min-h-0 overflow-y-auto',
         scrollsBody && !isStackedDefault && '-m-1 p-1',
@@ -453,7 +475,7 @@ export const Sheet = ({
         isSide && 'flex-1',
       )}
     >
-      {children}
+      {bodyContent}
     </div>
   ) : null;
 
@@ -461,7 +483,7 @@ export const Sheet = ({
     <div
       className={joinClasses(
         STACKED_SECTION.header,
-        children || footer ? STACKED_SECTION.headerEdge : STACKED_SECTION.closingEdge,
+        bodyContent || footer ? STACKED_SECTION.headerEdge : STACKED_SECTION.closingEdge,
       )}
     >
       <div className={STACKED_SECTION.headingColumn}>
@@ -483,9 +505,14 @@ export const Sheet = ({
         {heading}
         <span className="flex-none flex">{closeButtonNode}</span>
       </div>
-      {children ? (
-        <div className="flex-1 min-h-0 overflow-y-auto py-[var(--space-5)] px-[var(--space-6)] bg-[var(--bg-grouped)] text-callout text-[var(--label)]">
-          {children}
+      {bodyContent ? (
+        <div
+          className={joinClasses(
+            'flex-1 min-h-0 overflow-y-auto py-[var(--space-5)] px-[var(--space-6)] bg-[var(--bg-grouped)] text-callout text-[var(--label)]',
+            isDescriptionInBody && 'flex flex-col gap-[var(--space-4)]',
+          )}
+        >
+          {bodyContent}
         </div>
       ) : null}
       {footer ? (

@@ -4,6 +4,22 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Sheet` takes `footerDivider={false}` to drop the hairline above the stacked footer, for short
+  confirmations whose actions sit straight under the text, such as the founder withdraw and
+  decline place dialogs on the design board. The default, `true`, keeps the hairline, and the
+  sectioned footer bar is unchanged.
+- `Sheet` takes `descriptionPlacement="body"` to render the description as the first paragraph
+  of the body, 15px body text in `--label` with the body's 12px 24px 8px padding, instead of the
+  secondary callout line in the header. The dialog stays described by it through
+  `aria-describedby`, and any children follow it 16px below. The default, `header`, is unchanged.
+- `ComboBox` (single and multiple) and `RadioCardGroup` take `aria-describedby`, added ahead of
+  their own hint, description and error ids, so an app can point a control at text it draws
+  outside the component, such as a note above a form field.
+
 ## 2.14.0 (2026-12-02)
 
 ### Added
