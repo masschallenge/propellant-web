@@ -277,6 +277,18 @@ describe('TextField sizes and tags', () => {
     expect(screen.getByRole('textbox')).toHaveClass('min-h-[var(--control-lg)]');
   });
 
+  it('draws the md-lg size at the 36px control height with callout text', () => {
+    render(<TextField aria-label="Name" size="md-lg" stepper="horizontal" />);
+    expect(screen.getByRole('textbox')).toHaveClass(
+      'min-h-[var(--control-md-lg)]',
+      'px-3',
+      'text-callout',
+    );
+    expect(screen.getByRole('button', { name: 'Decrement' })).toHaveClass(
+      'w-[var(--control-md-lg)]',
+    );
+  });
+
   it('adds a tag on Enter, removes the last on Backspace and offers no remove when disabled', () => {
     const TagField = ({ isDisabled = false }: { isDisabled?: boolean }) => {
       const [tags, setTags] = useState(['Fintech']);

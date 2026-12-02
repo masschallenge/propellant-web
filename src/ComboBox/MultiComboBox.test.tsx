@@ -307,3 +307,11 @@ describe('MultiComboBox panel width', () => {
     expect(contentPanel.style.maxWidth).toBe('calc(100vw - 16px)');
   });
 });
+
+describe('MultiComboBox md-lg size', () => {
+  it('draws the field at the 36px control height with callout text', () => {
+    render(<MultiComboBox label="Industries" options={OPTIONS} value={[]} size="md-lg" />);
+    const field = screen.getByRole('combobox', { name: 'Industries' }).closest('.propellant-field');
+    expect(field).toHaveClass('min-h-[var(--control-md-lg)]', 'text-callout');
+  });
+});

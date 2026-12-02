@@ -596,3 +596,14 @@ describe('SingleComboBox panel width', () => {
     expect(panel.style.maxWidth).toBe('calc(100vw - 16px)');
   });
 });
+
+describe('SingleComboBox md-lg size', () => {
+  it('draws the trigger at the 36px control height with callout text', () => {
+    render(<SingleComboBox label="Sector" options={options} size="md-lg" />);
+    expect(screen.getByRole('combobox', { name: 'Sector' })).toHaveClass(
+      'min-h-[var(--control-md-lg)]',
+      'px-3',
+      'text-callout',
+    );
+  });
+});
