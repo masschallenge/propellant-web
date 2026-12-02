@@ -821,6 +821,9 @@
 
 :root {
   --field-ring-critical: var(--critical-solid);
+  --code-cell-xs-sm-width: 44px;
+  --code-cell-xs-sm-height: 52px;
+  --code-cell-xs-sm-digit: 1.375rem;
 }
 
 [data-theme='dark'] {

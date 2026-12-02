@@ -28,6 +28,9 @@ property and from `@masschallenge/propellant-web/version`.
   callout text and the `md` padding, from the new `--control-md-lg` token (48px on a coarse
   pointer, between `md` at 44px and `lg` at 50px). `md` stays the default. `Textarea` has no
   single line height, so its sizes are unchanged.
+- `VerificationCodeInput` takes `size="xs-sm"`: a 44px by 52px cell with a 22px character, from
+  the new `--code-cell-xs-sm-width`, `--code-cell-xs-sm-height` and `--code-cell-xs-sm-digit`
+  tokens. The `sm` default and the other sizes are unchanged.
 
 ## 2.13.0 (2026-12-02)
 

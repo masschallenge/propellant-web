@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          "One-time-code field of single-character cells with auto-advance, backspace-to-previous, optional grouping separator, and six sizes. Pasting a code or accepting the browser's one-time-code autofill spreads it across the cells, so people never have to retype or transcribe it.",
+          "One-time-code field of single-character cells with auto-advance, backspace-to-previous, optional grouping separator, and seven sizes. `xs-sm` is a 44px by 52px cell with a 22px character, from the `--code-cell-xs-sm-*` tokens. Pasting a code or accepting the browser's one-time-code autofill spreads it across the cells, so people never have to retype or transcribe it.",
           '',
           "Import: `import { VerificationCodeInput } from '@masschallenge/propellant-web'`",
         ].join('\n'),
@@ -24,7 +24,7 @@ const meta = {
   },
   args: { length: 6, label: 'Sign in code', size: 'sm', onChange: fn() },
   argTypes: {
-    size: { control: 'select', options: SIZES, ...appearance },
+    size: { control: 'select', options: [...SIZES, 'xs-sm'], ...appearance },
     length: { control: { type: 'number', min: 2, max: 8 }, ...appearance },
     groupAfter: { control: { type: 'number', min: 0, max: 6 }, ...appearance },
     invalid: { control: 'boolean', ...state },
