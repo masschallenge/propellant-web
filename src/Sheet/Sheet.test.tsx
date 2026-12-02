@@ -731,3 +731,53 @@ describe('Sheet split layout', () => {
     );
   });
 });
+
+describe('Sheet content placement sidebar width', () => {
+  it('takes the sidebar widths the AppShell resolves, not the defaults on its own root', () => {
+    const shellWith = (isOpen: boolean) => (
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open={isOpen} placement="content" title="Narrow shell" onClose={() => {}} />
+      </AppShell>
+    );
+    const { container, rerender } = render(shellWith(false));
+    const shellRoot = container.firstElementChild as HTMLElement;
+    shellRoot.style.setProperty('--sidebar-width', '240px');
+    shellRoot.style.setProperty('--sidebar-rail-width', '48px');
+    rerender(shellWith(true));
+    const overlay = screen.getByRole('dialog', { name: 'Narrow shell' })
+      .parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('240px');
+    expect(overlay.style.getPropertyValue('--sidebar-rail-width')).toBe('48px');
+  });
+
+  it('leaves a centered sheet in a shell without copied widths', () => {
+    const { container, rerender } = render(
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open={false} title="Centered" onClose={() => {}} />
+      </AppShell>,
+    );
+    (container.firstElementChild as HTMLElement).style.setProperty('--sidebar-width', '240px');
+    rerender(
+      <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+        <Sheet open title="Centered" onClose={() => {}} />
+      </AppShell>,
+    );
+    const overlay = screen.getByRole('dialog', { name: 'Centered' }).parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('');
+  });
+});
+
+describe('Sheet content placement sidebar width on mount', () => {
+  it('copies the shell widths when the sheet is open as the shell mounts', () => {
+    render(
+      <div style={{ '--sidebar-width': '240px' } as React.CSSProperties}>
+        <AppShell sidebar={<nav aria-label="Main">Links</nav>}>
+          <Sheet open placement="content" title="Open on mount" onClose={() => {}} />
+        </AppShell>
+      </div>,
+    );
+    const overlay = screen.getByRole('dialog', { name: 'Open on mount' })
+      .parentElement as HTMLElement;
+    expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('240px');
+  });
+});
