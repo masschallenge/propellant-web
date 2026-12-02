@@ -6,21 +6,6 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
-### Breaking
-
-This release changes how products use a stacked `Sheet`, so under semantic versioning it is a
-major version.
-
-- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
-  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
-  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
-  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
-  well as centered ones. The close button sits at the end of the header row as a transparent 32px
-  button in `--label-secondary`; the title stays left aligned and is centered vertically against
-  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
-  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
-  `closeButton="gray"` brings it back on a stacked sheet.
-
 ### Added
 
 - `Popover` takes `anchorRef` with `open` and `onOpenChange` to open its panel from an element the
@@ -35,6 +20,15 @@ major version.
 
 ### Changed
 
+- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
+  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
+  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
+  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
+  well as centered ones. The close button sits at the end of the header row as a transparent 32px
+  button in `--label-secondary`; the title stays left aligned and is centered vertically against
+  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
+  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
+  `closeButton="gray"` brings it back on a stacked sheet.
 - `VerificationCodeInput` with `invalid` rings every cell in a 2px line, not a 1px `--critical`
   line, so a wrong code reads at a glance. The new `--field-ring-critical` token is
   `--critical-solid` in light and `--critical` in dark, where `--critical-solid` falls under 3:1 on
