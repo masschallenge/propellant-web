@@ -180,3 +180,15 @@ describe('VerificationCodeInput', () => {
     }
   });
 });
+
+describe('VerificationCodeInput xs-sm size', () => {
+  it('draws a 44px by 52px cell with a 22px character from the code cell tokens', () => {
+    render(<VerificationCodeInput length={4} size="xs-sm" />);
+    expect(screen.getByRole('textbox', { name: 'Digit 1 of 4' })).toHaveClass(
+      'w-[var(--code-cell-xs-sm-width)]',
+      'h-[var(--code-cell-xs-sm-height)]',
+      'text-[length:var(--code-cell-xs-sm-digit)]',
+      'rounded-[var(--corner-md)]',
+    );
+  });
+});
