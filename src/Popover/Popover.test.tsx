@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { act, render, cleanup, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -209,5 +210,165 @@ describe('Popover with a searchable select inside', () => {
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: 'Timezone' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Popover anchored to an existing element', () => {
+  const AnchoredInbox = ({
+    onOpenChange = vi.fn(),
+    initiallyOpen = true,
+  }: {
+    onOpenChange?: (isOpen: boolean) => void;
+    initiallyOpen?: boolean;
+  }) => {
+    const anchorRef = React.useRef<HTMLButtonElement | null>(null);
+    const [isOpen, setIsOpen] = React.useState(initiallyOpen);
+    return (
+      <div data-propellant>
+        <button ref={anchorRef} type="button" onClick={() => setIsOpen(!isOpen)}>
+          Account
+        </button>
+        <button type="button">Elsewhere</button>
+        <Popover
+          anchorRef={anchorRef}
+          panelLabel="Inbox"
+          width="wide"
+          flush
+          open={isOpen}
+          onOpenChange={(nextOpen) => {
+            setIsOpen(nextOpen);
+            onOpenChange(nextOpen);
+          }}
+        >
+          <a href="#message">Judging opens Monday</a>
+        </Popover>
+      </div>
+    );
+  };
+
+  it('opens without a trigger of its own, flush and wide, with focus in the panel', () => {
+    render(<AnchoredInbox />);
+    const panel = screen.getByRole('group', { name: 'Inbox' });
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Account',
+      'Elsewhere',
+    ]);
+    expect(panel).toHaveFocus();
+    expect(panel).toHaveClass('w-[min(26rem,calc(100vw-2rem))]');
+    expect(panel).not.toHaveClass('p-4');
+    expect(panel.parentElement).toHaveAttribute('data-propellant');
+    expect(panel.parentElement?.parentElement).toBe(document.body);
+  });
+
+  it('closes on Escape through onOpenChange and returns focus to the anchor', async () => {
+    const onOpenChange = vi.fn();
+    render(<AnchoredInbox onOpenChange={onOpenChange} />);
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole('group', { name: 'Inbox' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveFocus();
+  });
+
+  it('leaves a press on the anchor to the anchor and closes on a press elsewhere', () => {
+    const onOpenChange = vi.fn();
+    render(<AnchoredInbox onOpenChange={onOpenChange} />);
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Account' }));
+    fireEvent.pointerDown(screen.getByRole('link', { name: 'Judging opens Monday' }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Elsewhere' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.queryByRole('group', { name: 'Inbox' })).not.toBeInTheDocument();
+  });
+
+  it('renders nothing while closed and opens when the owner says so', async () => {
+    render(<AnchoredInbox initiallyOpen={false} />);
+    expect(screen.queryByRole('group', { name: 'Inbox' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByRole('group', { name: 'Inbox' })).toBeInTheDocument();
+  });
+
+  it('places the panel above an anchor at the foot of the viewport', () => {
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      right: 230,
+      top: 840,
+      bottom: 880,
+      width: 220,
+      height: 40,
+      x: 10,
+      y: 840,
+      toJSON: () => ({}),
+    });
+    render(<AnchoredInbox />);
+    expect(screen.getByRole('group', { name: 'Inbox' })).toHaveStyle({
+      top: '556px',
+      left: '16px',
+    });
+    rect.mockRestore();
+  });
+});
+
+describe('Popover controlled by its owner', () => {
+  it('reports each toggle and follows the open prop', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Popover label="View profile" panelLabel="Profile" open={false} onOpenChange={onOpenChange}>
+        Body
+      </Popover>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'View profile' }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    rerender(
+      <Popover label="View profile" panelLabel="Profile" open onOpenChange={onOpenChange}>
+        Body
+      </Popover>,
+    );
+    expect(screen.getByRole('group', { name: 'Profile' })).toBeInTheDocument();
+  });
+});
+
+describe('Popover that changes size while open', () => {
+  it('moves up when a panel above its anchor grows', () => {
+    const observers: ResizeObserverCallback[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observers.push(callback);
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      right: 230,
+      top: 840,
+      bottom: 880,
+      width: 220,
+      height: 40,
+      x: 10,
+      y: 840,
+      toJSON: () => ({}),
+    });
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200);
+    render(
+      <Popover label="Inbox" panelLabel="Inbox" defaultOpen>
+        Rows
+      </Popover>,
+    );
+    const panel = screen.getByRole('group', { name: 'Inbox' });
+    expect(panel).toHaveStyle({ top: '636px' });
+    height.mockReturnValue(320);
+    act(() => {
+      observers.forEach((callback) => callback([], {} as ResizeObserver));
+    });
+    expect(panel).toHaveStyle({ top: '516px' });
+    height.mockRestore();
+    rect.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

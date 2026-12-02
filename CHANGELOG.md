@@ -4,6 +4,20 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Popover` takes `anchorRef` with `open` and `onOpenChange` to open its panel from an element the
+  product already has, such as the account footer, with no trigger of its own. The panel is
+  portalled, opens above the anchor when there is no room below, takes focus when it opens and
+  gives it back to the anchor on Escape. A press on the anchor is left to the anchor. `open` and
+  `onOpenChange` also control a Popover with its usual trigger.
+- An open `Popover` keeps its place when its content changes size, so a panel above its anchor
+  grows upward instead of over the anchor.
+- `Popover` takes `width="wide"` for a 26rem panel and `flush` to drop the panel padding for edge
+  to edge rows. The default, a padded 20rem panel, is unchanged.
+
 ## 2.12.0 (2026-11-27)
 
 ### Added
