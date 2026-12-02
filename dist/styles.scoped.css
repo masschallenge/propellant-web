@@ -1208,5 +1208,5 @@ html [data-propellant] .propellant-scroll-hidden::-webkit-scrollbar {
   display: none;
 }
 html [data-propellant] {
-  --propellant-version: '2.12.0';
+  --propellant-version: '2.13.0';
 }
