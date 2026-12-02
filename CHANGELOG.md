@@ -6,6 +6,21 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+### Breaking
+
+This release changes how products use a stacked `Sheet`, so under semantic versioning it is a
+major version.
+
+- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
+  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
+  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
+  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
+  well as centered ones. The close button sits at the end of the header row as a transparent 32px
+  button in `--label-secondary`; the title stays left aligned and is centered vertically against
+  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
+  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
+  `closeButton="gray"` brings it back on a stacked sheet.
+
 ### Added
 
 - `Popover` takes `anchorRef` with `open` and `onOpenChange` to open its panel from an element the
@@ -34,21 +49,19 @@ property and from `@masschallenge/propellant-web/version`.
 - `Slider` has an 18px thumb with a 1.5px `--tint` ring over its shadow, on a 4px `--separator`
   track (`--gray-100` in light) filled with `--tint` up to the thumb. The thumb was 20px with no
   ring, on a `--fill-secondary` track. Range sliders share the new look.
-- The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
-  instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
-  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
-  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
-  well as centered ones. The close button sits at the end of the header row as a transparent 32px
-  button in `--label-secondary`; the title stays left aligned and is centered vertically against
-  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
-  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
-  `closeButton="gray"` brings it back on a stacked sheet.
 
 ### Upgrade notes
 
-- A stacked `Sheet` no longer pads its panel, and its close button is no longer an absolutely
-  placed first child. Remove any `className` overrides that reset the panel padding or target the
-  header, body, footer or close button by position.
+- A stacked `Sheet`, in any placement, no longer pads its panel, and its close button is no
+  longer an absolutely placed first child. These patterns break and must be removed:
+  - footers that cancel the old 24px panel padding with negative margins, for example
+    `-mx-6 -mb-6`;
+  - selectors that reach the close button or the header by position, for example
+    `[&>span:first-child]`;
+  - any other `className` override that resets the panel padding.
+- `closeButton` no longer defaults to `'gray'` on a stacked `Sheet`; it is the transparent
+  secondary button. Pass `closeButton="gray"` for the old look. The horizontal, split and sectioned
+  layouts and `header="divided"` keep the gray default.
 - The field error hint has no glyph and is not a live region. Drop any error line you render
   beside a field to get that look, and pass the message as the field's `hint` with `invalid`. To
   announce an error when it appears, keep your own alert content in the hint, for example
