@@ -42,6 +42,7 @@ interface RadioCardGroupBaseProps {
   legend?: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
+  'aria-describedby'?: string;
   controlOnRight?: boolean;
   name?: string;
   emphasis?: 'default' | 'strong';
@@ -161,6 +162,7 @@ export const RadioCardGroup = ({
   legend,
   description,
   error,
+  'aria-describedby': describedByProp,
   controlOnRight = false,
   name,
   emphasis = 'default',
@@ -193,7 +195,8 @@ export const RadioCardGroup = ({
 
   const descriptionId = description ? `${groupName}-description` : undefined;
   const errorId = error ? `${groupName}-error` : undefined;
-  const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [describedByProp, descriptionId, errorId].filter(Boolean).join(' ') || undefined;
   const isTile = layout === 'tile';
   const isStrong = emphasis === 'strong';
   const isCompactRow = density === 'compact' && layout === 'row';

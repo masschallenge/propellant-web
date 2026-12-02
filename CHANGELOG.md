@@ -16,6 +16,9 @@ property and from `@masschallenge/propellant-web/version`.
   of the body, 15px body text in `--label` with the body's 12px 24px 8px padding, instead of the
   secondary callout line in the header. The dialog stays described by it through
   `aria-describedby`, and any children follow it 16px below. The default, `header`, is unchanged.
+- `ComboBox` (single and multiple) and `RadioCardGroup` take `aria-describedby`, added ahead of
+  their own hint, description and error ids, so an app can point a control at text it draws
+  outside the component, such as a note above a form field.
 
 ## 2.14.0 (2026-12-02)
 

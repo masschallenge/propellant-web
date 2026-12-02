@@ -41,6 +41,7 @@ export interface MultiComboBoxProps {
   onChange?: (value: string[]) => void;
   label?: string;
   ariaLabel?: string;
+  'aria-describedby'?: string;
   labelHelp?: string;
   hint?: string;
   placeholder?: string;
@@ -93,6 +94,7 @@ export const MultiComboBox = ({
   onChange,
   label,
   ariaLabel,
+  'aria-describedby': describedByProp,
   labelHelp,
   hint,
   placeholder = 'Select…',
@@ -113,6 +115,7 @@ export const MultiComboBox = ({
   const fieldId = id || generatedId;
   const listId = `${fieldId}-list`;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const describedBy = [describedByProp, hintId].filter(Boolean).join(' ') || undefined;
   const [internalValue, setInternalValue] = React.useState<string[]>(defaultValue);
   const chosen: string[] = value === undefined ? internalValue : Array.isArray(value) ? value : [];
   const [isOpen, setIsOpen] = React.useState(false);
@@ -404,7 +407,7 @@ export const MultiComboBox = ({
             aria-expanded={isOpen}
             aria-controls={isOpen ? listId : undefined}
             aria-invalid={invalid || undefined}
-            aria-describedby={hintId}
+            aria-describedby={describedBy}
             aria-activedescendant={isOpen && shown.length ? optionId(activeIndex) : undefined}
             onClick={() => setIsOpen(!isOpen)}
             onKeyDown={handleTriggerKeyDown}

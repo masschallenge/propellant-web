@@ -36,6 +36,7 @@ export interface SingleComboBoxProps {
   label?: string;
   hideLabel?: boolean;
   ariaLabel?: string;
+  'aria-describedby'?: string;
   footer?: (close: (refocus?: boolean) => void) => ReactNode;
   overline?: string;
   hint?: string;
@@ -99,6 +100,7 @@ export const SingleComboBox = ({
   label,
   hideLabel = false,
   ariaLabel,
+  'aria-describedby': describedByProp,
   footer,
   overline,
   hint,
@@ -120,6 +122,7 @@ export const SingleComboBox = ({
   const listId = `${fieldId}-list`;
   const labelId = `${fieldId}-label`;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const describedBy = [describedByProp, hintId].filter(Boolean).join(' ') || undefined;
   const accessibleName = label || ariaLabel;
   const [internalValue, setInternalValue] = React.useState<string | null>(defaultValue ?? null);
   const currentValue = value === undefined ? internalValue : value;
@@ -389,7 +392,7 @@ export const SingleComboBox = ({
           aria-invalid={invalid || undefined}
           aria-required={required || undefined}
           aria-disabled={disabled || undefined}
-          aria-describedby={hintId}
+          aria-describedby={describedBy}
           className={joinClasses(
             'propellant-field items-center w-full text-left text-[var(--label)]',
             TRIGGER_SIZES[size],
