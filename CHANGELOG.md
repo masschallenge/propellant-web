@@ -36,11 +36,13 @@ property and from `@masschallenge/propellant-web/version`.
   ring, on a `--fill-secondary` track. Range sliders share the new look.
 - The default stacked `Sheet` is split into a header, a body and a footer, each padded on its own
   instead of 24px around the whole panel: the header 18px 20px 6px 24px, the body 12px 24px 8px,
-  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. The
-  close button sits in the header row as a transparent 32px button in `--label-secondary`, with
-  the title centered beside it. Without a footer, the last section closes the panel with 24px of
-  padding. The horizontal, split and sectioned layouts and `header="divided"` are unchanged and
-  keep the gray close button; `closeButton="gray"` brings it back on a stacked sheet.
+  and the footer 16px 24px 20px under a hairline `--separator`, with its actions 8px apart. This
+  applies in every placement, so `placement="side"` and `placement="content"` sheets change as
+  well as centered ones. The close button sits at the end of the header row as a transparent 32px
+  button in `--label-secondary`; the title stays left aligned and is centered vertically against
+  it. Without a footer, the last section closes the panel with 24px of padding. The horizontal,
+  split and sectioned layouts and `header="divided"` are unchanged and keep the gray close button;
+  `closeButton="gray"` brings it back on a stacked sheet.
 
 ### Upgrade notes
 
