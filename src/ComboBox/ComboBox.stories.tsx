@@ -19,6 +19,7 @@ const meta = {
       description: {
         component: [
           'Single select on the field shell with a filter field at the top of a portalled menu on the elevated surface. Groups use footnote headers, the highlighted row fills with the tint, and the chosen row carries a check.',
+          'Sizes match `TextField`: `sm`, `md` (the default), `md-lg` (36px with callout text) and `lg`.',
           '',
           "Import: `import { ComboBox } from '@masschallenge/propellant-web'`",
         ].join('\n'),
@@ -29,7 +30,7 @@ const meta = {
   },
   args: { label: 'Program location', placeholder: 'Choose a location', options, onChange: fn() },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], ...appearance },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     panelWidth: { control: 'inline-radio', options: ['trigger', 'content'], ...appearance },
     clearable: { control: 'boolean', ...appearance },
     invalid: { control: 'boolean', ...state },

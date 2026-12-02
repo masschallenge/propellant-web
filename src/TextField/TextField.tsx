@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Token } from '../Token/Token';
 import { FieldHintRow, FieldLabel, type FieldLabelEmphasis } from './fieldText';
 
-export type TextFieldSize = 'sm' | 'md' | 'lg';
+export type TextFieldSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
 type NativeInputProps = Omit<React.ComponentPropsWithoutRef<'input'>, 'size' | 'inputMode'>;
 
@@ -52,12 +52,14 @@ const joinClasses = (...names: (string | false | null | undefined)[]) =>
 const INPUT_SIZES: Record<TextFieldSize, string> = {
   sm: 'min-h-[var(--control-sm)] px-2.5 text-subheadline',
   md: 'min-h-[var(--control-md)] px-3 text-callout',
+  'md-lg': 'min-h-[var(--control-md-lg)] px-3 text-callout',
   lg: 'min-h-[var(--control-lg)] px-3.5 text-body',
 };
 
 const SEGMENT_WIDTHS: Record<TextFieldSize, string> = {
   sm: 'w-[var(--control-sm)]',
   md: 'w-[var(--control-md)]',
+  'md-lg': 'w-[var(--control-md-lg)]',
   lg: 'w-[var(--control-lg)]',
 };
 

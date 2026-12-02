@@ -26,7 +26,7 @@ export interface ComboBoxOption {
   disabled?: boolean;
 }
 
-export type ComboBoxSize = 'sm' | 'md' | 'lg';
+export type ComboBoxSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
 export interface SingleComboBoxProps {
   options: ComboBoxOption[];
@@ -61,6 +61,7 @@ interface OptionGroup {
 const TRIGGER_SIZES: Record<ComboBoxSize, string> = {
   sm: 'gap-2 min-h-[var(--control-sm)] px-2.5 text-subheadline',
   md: 'gap-2 min-h-[var(--control-md)] px-3 text-callout',
+  'md-lg': 'gap-2 min-h-[var(--control-md-lg)] px-3 text-callout',
   lg: 'gap-2.5 min-h-[var(--control-lg)] px-3.5 text-body',
 };
 

@@ -588,6 +588,7 @@
 
   --control-sm: 28px;
   --control-md: 32px;
+  --control-md-lg: 36px;
   --control-lg: 40px;
   --hit-target: 28px;
   --target-minimum: 24px;
@@ -649,6 +650,7 @@
   :root {
     --control-sm: 36px;
     --control-md: 44px;
+    --control-md-lg: 48px;
     --control-lg: 50px;
     --hit-target: 44px;
     --row-dense: 44px;

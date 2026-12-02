@@ -24,6 +24,10 @@ property and from `@masschallenge/propellant-web/version`.
   `dateStyle` does not cover, such as Thu, Oct 1. It replaces `dateStyle` when given and formats
   both ends of a range. Use it instead of a read only `TextField` that opens a picker, so the
   trigger keeps the white field, the control border, the combobox role and the keyboard support.
+- `TextField` and `ComboBox`, single and multiple, take `size="md-lg"`: a 36px control with
+  callout text and the `md` padding, from the new `--control-md-lg` token (48px on a coarse
+  pointer, between `md` at 44px and `lg` at 50px). `md` stays the default. `Textarea` has no
+  single line height, so its sizes are unchanged.
 
 ## 2.13.0 (2026-12-02)
 
