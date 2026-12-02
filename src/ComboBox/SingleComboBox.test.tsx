@@ -607,3 +607,22 @@ describe('SingleComboBox md-lg size', () => {
     );
   });
 });
+
+describe('SingleComboBox aria-describedby', () => {
+  it('adds the app description ahead of its own hint', () => {
+    render(
+      <>
+        <p id="carried-note">From your Traction 2026 application</p>
+        <SingleComboBox
+          ariaLabel="Pathway"
+          hint="Pick one."
+          aria-describedby="carried-note"
+          options={options}
+        />
+      </>,
+    );
+    expect(screen.getByRole('combobox', { name: 'Pathway' })).toHaveAccessibleDescription(
+      'From your Traction 2026 application Pick one.',
+    );
+  });
+});

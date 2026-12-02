@@ -470,3 +470,24 @@ describe('RadioCardGroup readable links', () => {
     );
   });
 });
+
+describe('RadioCardGroup aria-describedby', () => {
+  it('adds the app description ahead of its own description and error', () => {
+    render(
+      <>
+        <p id="carried-note">Your earlier answer is no longer an option.</p>
+        <RadioCardGroup
+          layout="tile"
+          legend="Problem"
+          description="Whose problem this is."
+          error="Score this criterion."
+          aria-describedby="carried-note"
+          options={SCORES}
+        />
+      </>,
+    );
+    expect(screen.getByRole('group', { name: 'Problem' })).toHaveAccessibleDescription(
+      'Your earlier answer is no longer an option. Whose problem this is. Score this criterion.',
+    );
+  });
+});
