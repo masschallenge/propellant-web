@@ -24,7 +24,11 @@ const meta = {
   },
   args: { length: 6, label: 'Sign in code', size: 'sm', onChange: fn() },
   argTypes: {
-    size: { control: 'select', options: [...SIZES, 'xs-sm'], ...appearance },
+    size: {
+      control: 'select',
+      options: ['xxxs', 'xxs', 'xs', 'xs-sm', 'sm', 'md', 'lg'],
+      ...appearance,
+    },
     length: { control: { type: 'number', min: 2, max: 8 }, ...appearance },
     groupAfter: { control: { type: 'number', min: 0, max: 6 }, ...appearance },
     invalid: { control: 'boolean', ...state },

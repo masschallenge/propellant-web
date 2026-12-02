@@ -30,7 +30,7 @@ const meta = {
   },
   args: { label: 'Work email', placeholder: 'judge@example.com', size: 'md' },
   argTypes: {
-    size: { control: 'inline-radio', options: [...SIZES, 'md-lg'], ...appearance },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     emphasis: { control: 'inline-radio', options: ['default', 'strong'], ...appearance },
     required: { control: 'boolean', ...state },
     invalid: { control: 'boolean', ...state },

@@ -36,12 +36,14 @@ property and from `@masschallenge/propellant-web/version`.
 
 ### Fixed
 
-- A `placement="content"` `Sheet` now insets by the sidebar width its `AppShell` resolves. The
-  sheet is portalled to the body, and its own `data-propellant` root declared the default
+- A `placement="content"` `Sheet` now insets by the sidebar width its `AppShell` resolves. The sheet
+  is portalled to the body, and its own `data-propellant` root declared the default
   `--sidebar-width` again, so a shell that set a narrower sidebar, such as 240px, drew its dialogs
   off center by half the difference. The sheet now copies `--sidebar-width` and
-  `--sidebar-rail-width` from the shell onto its overlay when it opens. `AppShell` context adds
-  `shellElement` for this. Shells that keep the default 264px see no change.
+  `--sidebar-rail-width` from the shell onto its overlay when it opens. It copies them once, when
+  the sheet opens: if the shell's sidebar width changes while the sheet is open, the overlay keeps
+  the old width until the sheet is opened again. `AppShell` context adds `shellElement` for this.
+  Shells that keep the default 264px see no change.
 
 ## 2.13.0 (2026-12-02)
 
