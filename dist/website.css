@@ -823,7 +823,7 @@
   --field-ring-critical: var(--critical);
 }
 :root {
-  --propellant-version: '2.12.0';
+  --propellant-version: '2.13.0';
 }
 
 .propellant-text {
