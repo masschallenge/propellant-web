@@ -100,6 +100,16 @@ const shellSidebarOf = (shell: AppShellContextValue): ShellSidebar => {
   return shell.isCollapsed ? 'none' : 'pinned';
 };
 
+const SHELL_WIDTH_PROPERTIES = ['--sidebar-width', '--sidebar-rail-width'] as const;
+
+const copyShellWidths = (shellElement: HTMLElement, overlay: HTMLElement) => {
+  const shellStyle = getComputedStyle(shellElement);
+  for (const property of SHELL_WIDTH_PROPERTIES) {
+    const width = shellStyle.getPropertyValue(property).trim();
+    if (width) overlay.style.setProperty(property, width);
+  }
+};
+
 const CONTENT_INSET: Record<ShellSidebar, string | false> = {
   pinned: 'lg:pl-[calc(var(--sidebar-width)+var(--space-6))]',
   rail: 'lg:pl-[calc(var(--sidebar-rail-width)+var(--space-6))]',
@@ -231,6 +241,14 @@ export const Sheet = ({
   React.useEffect(() => {
     latestOnCloseRef.current = onClose;
   });
+
+  const shellElement = shell?.shellElement;
+  const isContentInShell = placement === 'content' && Boolean(shell);
+  React.useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!open || !isContentInShell || !shellElement || !overlay) return;
+    copyShellWidths(shellElement, overlay);
+  }, [open, isContentInShell, shellElement]);
 
   React.useEffect(() => {
     if (!open) return;

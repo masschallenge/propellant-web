@@ -18,6 +18,7 @@ export interface AppShellContextValue {
   isCollapsed: boolean;
   isRail: boolean;
   toggleCollapsed: () => void;
+  shellElement?: HTMLDivElement | null;
 }
 
 const AppShellContext = React.createContext<AppShellContextValue | null>(null);
@@ -120,6 +121,7 @@ export const AppShell = ({
   const [isResizing, setIsResizing] = React.useState(false);
   const sidebarId = React.useId();
   const overlayRef = React.useRef<HTMLDivElement>(null);
+  const [shellElement, setShellElement] = React.useState<HTMLDivElement | null>(null);
   const hasSidebar = Boolean(sidebar);
   const isCompact = !isWide;
   const isRail = hasSidebar && isWide && sidebarCollapse === 'rail' && isCollapsed;
@@ -182,6 +184,7 @@ export const AppShell = ({
       isCollapsed,
       isRail,
       toggleCollapsed,
+      shellElement,
     };
   }, [
     hasSidebar,
@@ -192,6 +195,7 @@ export const AppShell = ({
     sidebarId,
     sidebarCollapse,
     isRail,
+    shellElement,
   ]);
 
   const showsColumn = hasSidebar && isWide && (isRail || !isCollapsed);
@@ -204,6 +208,7 @@ export const AppShell = ({
   return (
     <AppShellContext.Provider value={contextValue}>
       <div
+        ref={setShellElement}
         data-appearance={appearance}
         className={joinClasses(
           'min-h-screen flex bg-[var(--bg-grouped)] text-[var(--label)] text-body',

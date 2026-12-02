@@ -34,6 +34,15 @@ property and from `@masschallenge/propellant-web/version`.
 - `Sheet` takes `closeButton="plain-sm"`: the unfilled close button with a 16px glyph at a 2.2
   stroke in `--label`, for dialogs that draw a smaller close icon. `plain` keeps its 24px glyph.
 
+### Fixed
+
+- A `placement="content"` `Sheet` now insets by the sidebar width its `AppShell` resolves. The
+  sheet is portalled to the body, and its own `data-propellant` root declared the default
+  `--sidebar-width` again, so a shell that set a narrower sidebar, such as 240px, drew its dialogs
+  off center by half the difference. The sheet now copies `--sidebar-width` and
+  `--sidebar-rail-width` from the shell onto its overlay when it opens. `AppShell` context adds
+  `shellElement` for this. Shells that keep the default 264px see no change.
+
 ## 2.13.0 (2026-12-02)
 
 ### Added
