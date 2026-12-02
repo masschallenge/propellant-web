@@ -490,8 +490,10 @@ describe('Sheet content placement', () => {
   it.each([
     ['sm', 'lg:pt-[var(--sheet-offset-sm)]'],
     ['md', 'lg:pt-[var(--sheet-offset-md)]'],
+    ['md-lg', 'lg:pt-[var(--sheet-offset-md-lg)]'],
     ['lg', 'lg:pt-[var(--sheet-offset-lg)]'],
     ['xl', 'lg:pt-[var(--sheet-offset-xl)]'],
+    ['2xl', 'lg:pt-[var(--sheet-offset-2xl)]'],
   ] as const)('sets the %s top offset with %s', (topOffset, padding) => {
     renderInShell(
       <Sheet open placement="content" topOffset={topOffset} title="Offset" onClose={() => {}} />,
