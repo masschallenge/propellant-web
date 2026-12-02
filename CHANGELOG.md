@@ -31,6 +31,8 @@ property and from `@masschallenge/propellant-web/version`.
 - `VerificationCodeInput` takes `size="xs-sm"`: a 44px by 52px cell with a 22px character, from
   the new `--code-cell-xs-sm-width`, `--code-cell-xs-sm-height` and `--code-cell-xs-sm-digit`
   tokens. The `sm` default and the other sizes are unchanged.
+- `Sheet` takes `closeButton="plain-sm"`: the unfilled close button with a 16px glyph at a 2.2
+  stroke in `--label`, for dialogs that draw a smaller close icon. `plain` keeps its 24px glyph.
 
 ## 2.13.0 (2026-12-02)
 

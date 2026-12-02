@@ -13,7 +13,7 @@ export type SheetSize = 'sm' | 'md' | 'md-wide' | 'lg' | 'xl' | 'full';
 export type SheetLayout = 'stacked' | 'horizontal' | 'split' | 'sectioned';
 export type SheetPlacement = 'center' | 'side' | 'content';
 export type SheetTopOffset = 'sm' | 'md' | 'md-lg' | 'lg' | 'xl' | '2xl';
-export type SheetCloseButton = 'gray' | 'plain';
+export type SheetCloseButton = 'gray' | 'plain' | 'plain-sm';
 export type SheetHeader = 'default' | 'divided';
 
 export interface SheetProps {
@@ -140,6 +140,15 @@ const CLOSE_BUTTON: Record<SheetCloseButton, CloseButtonLook> = {
     glyph: (
       <span className="flex w-6 h-6 text-[var(--label)]">
         <CloseGlyph strokeWidth="1.5" className="w-full h-full" />
+      </span>
+    ),
+  },
+  'plain-sm': {
+    variant: 'plain',
+    size: 'sm',
+    glyph: (
+      <span className="flex w-[var(--icon-sm)] h-[var(--icon-sm)] text-[var(--label)]">
+        <CloseGlyph strokeWidth="2.2" className="w-full h-full" />
       </span>
     ),
   },
