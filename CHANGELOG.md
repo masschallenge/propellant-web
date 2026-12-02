@@ -36,10 +36,15 @@ major version.
 ### Changed
 
 - `VerificationCodeInput` with `invalid` rings every cell in a 2px line, not a 1px `--critical`
-  line, so a wrong code reads at a glance. The new `--verification-code-ring-critical` token is
+  line, so a wrong code reads at a glance. The new `--field-ring-critical` token is
   `--critical-solid` in light and `--critical` in dark, where `--critical-solid` falls under 3:1 on
   the dark background. The focused cell adds the critical focus outline outside its ring, so it
   stays distinct from the other cells.
+- An invalid field matches the invalid code cells: the shared field shell draws a 2px
+  `--field-ring-critical` ring instead of a 1px `--critical` line, and a focused or open invalid
+  field keeps that ring and adds the 2px critical focus outline outside it, 2px away. This is the
+  shared field shell, so `TextField`, `Textarea`, `PhoneField`, `DatePicker`, `ComboBox` and
+  `PopUpButton` all change.
 - The error hint under a field is 13px on a 22px line in `--critical`, with no leading error
   glyph. It stays linked to the field by `aria-describedby`, so it is read with the field, and it
   is not a live region, so several invalid fields never fire several alerts at once. This is the

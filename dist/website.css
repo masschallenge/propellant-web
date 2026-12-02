@@ -816,11 +816,11 @@
 }
 
 :root {
-  --verification-code-ring-critical: var(--critical-solid);
+  --field-ring-critical: var(--critical-solid);
 }
 
 [data-theme='dark'] {
-  --verification-code-ring-critical: var(--critical);
+  --field-ring-critical: var(--critical);
 }
 :root {
   --propellant-version: '2.12.0';

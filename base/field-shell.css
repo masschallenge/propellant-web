@@ -23,11 +23,12 @@
   box-shadow: inset 0 0 0 var(--stroke-strong) var(--focus-color);
 }
 .propellant-field[data-invalid='true'] > .propellant-field-ring {
-  box-shadow: inset 0 0 0 var(--hairline) var(--critical);
+  box-shadow: inset 0 0 0 var(--stroke-strong) var(--field-ring-critical);
 }
-.propellant-field[data-invalid='true']:focus-within > .propellant-field-ring,
-.propellant-field[data-invalid='true'][data-open='true'] > .propellant-field-ring {
-  box-shadow: inset 0 0 0 var(--stroke-strong) var(--focus-color-critical);
+.propellant-field[data-invalid='true']:focus-within,
+.propellant-field[data-invalid='true'][data-open='true'] {
+  outline: var(--focus-width) solid var(--focus-color-critical);
+  outline-offset: var(--focus-offset);
 }
 .propellant-field:focus-visible,
 .propellant-field:focus {

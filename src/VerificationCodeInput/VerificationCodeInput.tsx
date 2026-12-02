@@ -31,7 +31,7 @@ const CELL_SIZES: Record<VCSize, string> = {
 };
 
 const INVALID_CELL = joinClasses(
-  'shadow-[inset_0_0_0_var(--stroke-strong)_var(--verification-code-ring-critical)]',
+  'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
   'focus:outline-[length:var(--focus-width)] focus:outline-solid focus:outline-offset-[var(--focus-offset)] focus:outline-[var(--focus-color-critical)]',
 );
 

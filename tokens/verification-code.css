@@ -1,7 +1,0 @@
-:root {
-  --verification-code-ring-critical: var(--critical-solid);
-}
-
-[data-theme='dark'] {
-  --verification-code-ring-critical: var(--critical);
-}

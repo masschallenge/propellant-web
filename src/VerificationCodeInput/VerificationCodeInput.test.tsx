@@ -163,7 +163,7 @@ describe('VerificationCodeInput', () => {
     expect(cells).toHaveLength(4);
     for (const cell of cells) {
       expect(cell).toHaveClass(
-        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--verification-code-ring-critical)]',
+        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
         'focus:outline-[var(--focus-color-critical)]',
       );
       expect(cell).not.toHaveClass('shadow-[inset_0_0_0_var(--hairline)_var(--critical)]');
@@ -175,7 +175,7 @@ describe('VerificationCodeInput', () => {
     for (const cell of screen.getAllByRole('textbox')) {
       expect(cell).toHaveClass('shadow-[inset_0_0_0_var(--hairline)_var(--control-border)]');
       expect(cell).not.toHaveClass(
-        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--verification-code-ring-critical)]',
+        'shadow-[inset_0_0_0_var(--stroke-strong)_var(--field-ring-critical)]',
       );
     }
   });
