@@ -20,6 +20,10 @@ property and from `@masschallenge/propellant-web/version`.
   block instead of level with its middle. The default, `center`, is unchanged.
 - `IconTile` takes `tone="plain"`: the icon in `--label` with no fill, in the same 36px slot with
   an 18px icon, for list rows that lead with a plain icon.
+- `DatePicker` takes `formatValue`, a function from the ISO day to the trigger text, for wording
+  `dateStyle` does not cover, such as Thu, Oct 1. It replaces `dateStyle` when given and formats
+  both ends of a range. Use it instead of a read only `TextField` that opens a picker, so the
+  trigger keeps the white field, the control border, the combobox role and the keyboard support.
 
 ## 2.13.0 (2026-12-02)
 

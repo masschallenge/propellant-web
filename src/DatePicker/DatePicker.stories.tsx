@@ -13,7 +13,7 @@ const meta = {
       description: {
         component: [
           'Calendar date picker with optional presets, range, dual month, and time slots. Portals its dialog.',
-          'In a form, `fullWidth` fills the column and `dateStyle="weekday"` reads Thursday, Jan 14, 2027 so the day is clear before the calendar opens.',
+          'In a form, `fullWidth` fills the column and `dateStyle="weekday"` reads Thursday, Jan 14, 2027 so the day is clear before the calendar opens. For any other wording, `formatValue` takes the ISO day (`2026-10-01`) and returns the trigger text, such as Thu, Oct 1; it replaces `dateStyle` and applies to both ends of a range.',
           '',
           "Import: `import { DatePicker } from '@masschallenge/propellant-web'`",
         ].join('\n'),
@@ -38,6 +38,7 @@ const meta = {
     min: { control: 'text', ...content },
     max: { control: 'text', ...content },
     onChange: { ...events },
+    formatValue: hide,
     className: hide,
   },
 } satisfies Meta<typeof DatePicker>;
