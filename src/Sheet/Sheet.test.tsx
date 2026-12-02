@@ -562,6 +562,15 @@ describe('Sheet close button', () => {
     expect(close.querySelector('svg')).toHaveAttribute('stroke-width', '1.5');
   });
 
+  it('draws a 16px glyph at stroke 2.2 on the unfilled button when plain-sm', () => {
+    render(<Sheet open closeButton="plain-sm" title="Small close" onClose={() => {}} />);
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close.className.split(' ')).toContain('bg-transparent');
+    const glyphBox = close.firstElementChild as HTMLElement;
+    expect(glyphBox).toHaveClass('w-[var(--icon-sm)]', 'h-[var(--icon-sm)]', 'text-[var(--label)]');
+    expect(close.querySelector('svg')).toHaveAttribute('stroke-width', '2.2');
+  });
+
   it('still closes when plain', async () => {
     const onClose = vi.fn();
     render(<Sheet open closeButton="plain" title="Plain close" onClose={onClose} />);
