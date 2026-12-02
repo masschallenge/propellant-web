@@ -30,6 +30,7 @@ export interface SheetProps {
   media?: ReactNode;
   footer?: ReactNode;
   footerLayout?: 'row' | 'wide';
+  footerDivider?: boolean;
   role?: 'dialog' | 'alertdialog';
   size?: SheetSize;
   placement?: SheetPlacement;
@@ -193,8 +194,8 @@ const STACKED_SECTION = {
     'shrink-0 flex items-start gap-3 pt-[calc(var(--space-4)+var(--space-0-5))] pr-[var(--space-5)] pl-[var(--space-6)]',
   headingColumn: 'flex-1 min-w-0 min-h-[var(--control-md)] flex flex-col justify-center gap-3',
   body: 'px-[var(--space-6)] pt-[var(--space-3)]',
-  footer:
-    'shrink-0 px-[var(--space-6)] pt-[var(--space-4)] pb-[var(--space-5)] border-t-[length:var(--hairline)]',
+  footer: 'shrink-0 px-[var(--space-6)] pt-[var(--space-4)] pb-[var(--space-5)]',
+  footerRule: 'border-t-[length:var(--hairline)]',
   closingEdge: 'pb-[var(--space-6)]',
   headerEdge: 'pb-[var(--space-1-5)]',
   bodyEdge: 'pb-[var(--space-2)]',
@@ -221,6 +222,7 @@ export const Sheet = ({
   media,
   footer,
   footerLayout = 'row',
+  footerDivider = true,
   size = 'md',
   placement = 'center',
   topOffset = 'sm',
@@ -430,7 +432,11 @@ export const Sheet = ({
       className={joinClasses(
         FOOTER_LAYOUT[footerLayout],
         footerLayout === 'row' && !isStackedDefault && FOOTER_ROW_WIDE_GAP,
-        isStackedDefault && joinClasses(STACKED_SECTION.footer, SECTION_SEPARATOR),
+        isStackedDefault &&
+          joinClasses(
+            STACKED_SECTION.footer,
+            footerDivider && joinClasses(STACKED_SECTION.footerRule, SECTION_SEPARATOR),
+          ),
         scrollsBody && 'shrink-0',
       )}
     >

@@ -4,6 +4,15 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased (2.15.0)
+
+### Added
+
+- `Sheet` takes `footerDivider={false}` to drop the hairline above the stacked footer, for short
+  confirmations whose actions sit straight under the text, such as the founder withdraw and
+  decline place dialogs on the design board. The default, `true`, keeps the hairline, and the
+  sectioned footer bar is unchanged.
+
 ## 2.14.0 (2026-12-02)
 
 ### Added
