@@ -12,7 +12,7 @@ export type SheetTone = 'neutral' | 'info' | 'success' | 'warning' | 'critical';
 export type SheetSize = 'sm' | 'md' | 'md-wide' | 'lg' | 'xl' | 'full';
 export type SheetLayout = 'stacked' | 'horizontal' | 'split' | 'sectioned';
 export type SheetPlacement = 'center' | 'side' | 'content';
-export type SheetTopOffset = 'sm' | 'md' | 'lg' | 'xl';
+export type SheetTopOffset = 'sm' | 'md' | 'md-lg' | 'lg' | 'xl' | '2xl';
 export type SheetCloseButton = 'gray' | 'plain';
 export type SheetHeader = 'default' | 'divided';
 
@@ -86,8 +86,10 @@ const SIDE_WIDTH: Record<SheetSize, string> = {
 const TOP_OFFSET: Record<SheetTopOffset, string> = {
   sm: 'lg:pt-[var(--sheet-offset-sm)]',
   md: 'lg:pt-[var(--sheet-offset-md)]',
+  'md-lg': 'lg:pt-[var(--sheet-offset-md-lg)]',
   lg: 'lg:pt-[var(--sheet-offset-lg)]',
   xl: 'lg:pt-[var(--sheet-offset-xl)]',
+  '2xl': 'lg:pt-[var(--sheet-offset-2xl)]',
 };
 
 type ShellSidebar = 'pinned' | 'rail' | 'none';

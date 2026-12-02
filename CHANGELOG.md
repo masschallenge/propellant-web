@@ -4,6 +4,15 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Sheet` takes `topOffset="md-lg"` for a 170px top offset and `topOffset="2xl"` for 220px, from
+  the new `--sheet-offset-md-lg` and `--sheet-offset-2xl` tokens, so a `placement="content"` sheet
+  can sit where the founder dialogs sit on the design board. The existing offsets and the `sm`
+  default are unchanged.
+
 ## 2.13.0 (2026-12-02)
 
 ### Added
