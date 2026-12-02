@@ -18,6 +18,8 @@ property and from `@masschallenge/propellant-web/version`.
   `@masschallenge/propellant-web/assets/fonts/propellant-sans-600-latin.ttf`.
 - `PageHeader` takes `actionsAlign="end"` to sit the actions on the bottom edge of the title
   block instead of level with its middle. The default, `center`, is unchanged.
+- `IconTile` takes `tone="plain"`: the icon in `--label` with no fill, in the same 36px slot with
+  an 18px icon, for list rows that lead with a plain icon.
 
 ## 2.13.0 (2026-12-02)
 
