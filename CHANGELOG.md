@@ -4,6 +4,24 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `FloatingLayer`, a layer on the body for a persistent control that must stay usable while a
+  `Sheet` is open, such as the bar that records a problem report. An open `Sheet` makes the rest
+  of the page inert and hides it from screen readers, so a control in its own body level layer
+  could not be pressed or reached until the sheet closed. A `FloatingLayer` is left live: its
+  controls take presses without closing the sheet, screen readers still reach it, and it sits
+  above sheets at `--layer-toast`, taking presses only on its children.
+
+### Changed
+
+- Tab in an open `Sheet` or the `AppShell` sidebar overlay now moves on from the last control in
+  the dialog to the controls in any `FloatingLayer`, and from the last of those back to the
+  first control in the dialog, with Shift Tab the other way. Escape pressed in a floating layer
+  leaves the dialog open. With no floating layer on the page, both behave as before.
+
 ## 2.15.0 (2026-12-03)
 
 ### Added

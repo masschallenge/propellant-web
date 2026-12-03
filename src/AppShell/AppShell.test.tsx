@@ -6,6 +6,7 @@ import { AppShell, useAppShell } from './AppShell';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { Sidebar, SidebarItem, SidebarSection, SidebarSeparator } from '../Sidebar/Sidebar';
 import { RoleTag } from '../RoleTag/RoleTag';
+import { FloatingLayer } from '../FloatingLayer/FloatingLayer';
 
 type ChangeListener = () => void;
 
@@ -169,6 +170,34 @@ describe('AppShell', () => {
     screen.getByRole('button', { name: 'Show sidebar' }).focus();
     await userEvent.tab({ shift: true });
     expect(last).toHaveFocus();
+  });
+
+  it('carries Tab through a floating layer and leaves Escape there to it', async () => {
+    stubWidth(800);
+    render(
+      <>
+        <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+          <p>Applications to review</p>
+        </AppShell>
+        <FloatingLayer>
+          <button type="button">Stop and review</button>
+        </FloatingLayer>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+    const first = within(overlay).getByRole('link', { name: 'Overview' });
+    const last = within(overlay).getByRole('link', { name: 'Startups' });
+    const stop = screen.getByRole('button', { name: 'Stop and review' });
+    last.focus();
+    await userEvent.tab();
+    expect(stop).toHaveFocus();
+    await userEvent.tab();
+    expect(first).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(stop).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
   });
 
   it('closes the overlay when a destination is chosen', async () => {

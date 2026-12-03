@@ -2,6 +2,7 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton';
 import { useStoredBoolean } from '../internal/useStoredBoolean';
+import { focusCycleWithLiveLayers, isInLiveLayer, trappedTabTarget } from '../internal/liveLayer';
 
 export type Appearance = 'system' | 'light' | 'dark';
 
@@ -144,22 +145,17 @@ export const AppShell = ({
     firstFocusable?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsOverlayOpen(false);
+        if (!isInLiveLayer(event.target)) setIsOverlayOpen(false);
         return;
       }
       if (event.key !== 'Tab') return;
       const focusable = focusableIn(overlay);
       if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const isInside = overlay.contains(document.activeElement);
-      if (event.shiftKey && (document.activeElement === first || !isInside)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !isInside)) {
-        event.preventDefault();
-        first.focus();
-      }
+      const cycle = focusCycleWithLiveLayers(focusable, focusableIn);
+      const target = trappedTabTarget(overlay, focusable, cycle, event.shiftKey);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {

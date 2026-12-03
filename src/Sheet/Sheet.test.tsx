@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Sheet } from './Sheet';
 import { AppShell } from '../AppShell/AppShell';
 import { Tooltip, TooltipTrigger } from '../Tooltip/Tooltip';
+import { FloatingLayer } from '../FloatingLayer/FloatingLayer';
 
 afterEach(cleanup);
 
@@ -941,5 +942,95 @@ describe('Sheet content placement sidebar width on mount', () => {
     const overlay = screen.getByRole('dialog', { name: 'Open on mount' })
       .parentElement as HTMLElement;
     expect(overlay.style.getPropertyValue('--sidebar-width')).toBe('240px');
+  });
+});
+
+describe('Sheet with a floating layer', () => {
+  const RecordingPage = ({
+    onClose = () => {},
+    onStop = () => {},
+  }: {
+    onClose?: () => void;
+    onStop?: () => void;
+  }) => (
+    <>
+      <Launcher onClose={onClose} />
+      <FloatingLayer>
+        <div role="group" aria-label="Recording a problem report">
+          <button type="button">Pause</button>
+          <button type="button" onClick={onStop}>
+            Stop and review
+          </button>
+        </div>
+      </FloatingLayer>
+    </>
+  );
+
+  const recordingBar = () => screen.getByRole('group', { name: 'Recording a problem report' });
+  const liveLayer = () => recordingBar().parentElement as HTMLElement;
+  const openSheet = () => userEvent.click(screen.getByRole('button', { name: 'Open modal' }));
+
+  it('leaves the floating layer live and perceivable while the rest of the page goes inert', async () => {
+    const { container } = render(<RecordingPage />);
+    await openSheet();
+    expect(container).toHaveAttribute('inert');
+    expect(container).toHaveAttribute('aria-hidden', 'true');
+    expect(liveLayer()).not.toHaveAttribute('inert');
+    expect(liveLayer()).not.toHaveAttribute('aria-hidden');
+  });
+
+  it('runs a floating control without closing the sheet as an outside press', async () => {
+    const onClose = vi.fn();
+    const onStop = vi.fn();
+    render(<RecordingPage onClose={onClose} onStop={onStop} />);
+    await openSheet();
+    await userEvent.click(screen.getByRole('button', { name: 'Stop and review' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('carries Tab from the panel through the floating layer and back', async () => {
+    render(<RecordingPage />);
+    await openSheet();
+    const close = screen.getByRole('button', { name: 'Close' });
+    const inside = screen.getByRole('button', { name: 'Inside' });
+    const pause = screen.getByRole('button', { name: 'Pause' });
+    const stop = screen.getByRole('button', { name: 'Stop and review' });
+    inside.focus();
+
+    await userEvent.tab();
+    expect(pause).toHaveFocus();
+    await userEvent.tab();
+    expect(stop).toHaveFocus();
+    await userEvent.tab();
+    expect(close).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(stop).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(pause).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(inside).toHaveFocus();
+  });
+
+  it('leaves the sheet open on an Escape pressed in the floating layer', async () => {
+    const onClose = vi.fn();
+    render(<RecordingPage onClose={onClose} />);
+    await openSheet();
+    screen.getByRole('button', { name: 'Pause' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Inside' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the floating layer live after the sheet closes', async () => {
+    const { container } = render(<RecordingPage />);
+    await openSheet();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(container).not.toHaveAttribute('inert');
+    expect(liveLayer()).not.toHaveAttribute('inert');
+    expect(liveLayer()).not.toHaveAttribute('aria-hidden');
   });
 });

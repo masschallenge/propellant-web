@@ -5,6 +5,12 @@ import { IconButton } from '../IconButton/IconButton';
 import { useAppShell } from '../AppShell/AppShell';
 import type { AppShellContextValue } from '../AppShell/AppShell';
 import { imageFitClass } from '../internal/imageFit';
+import {
+  focusCycleWithLiveLayers,
+  isInLiveLayer,
+  isLiveLayer,
+  trappedTabTarget,
+} from '../internal/liveLayer';
 
 const openSheetStack: object[] = [];
 
@@ -210,6 +216,9 @@ const isTabbable = (element: HTMLElement) =>
     : !element.closest('[hidden]')) ||
     element === document.activeElement);
 
+const tabbablesIn = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isTabbable);
+
 export const Sheet = ({
   open,
   onClose,
@@ -265,7 +274,7 @@ export const Sheet = ({
       for (const sibling of Array.from(document.body.children)) {
         if (!(sibling instanceof HTMLElement)) continue;
         if (sibling === overlay || SKIPPED_TAGS.has(sibling.tagName)) continue;
-        if (sibling.hasAttribute('inert')) continue;
+        if (sibling.hasAttribute('inert') || isLiveLayer(sibling)) continue;
         sibling.setAttribute('inert', '');
         sibling.setAttribute('aria-hidden', 'true');
         inertedElements.push(sibling);
@@ -276,31 +285,23 @@ export const Sheet = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (openSheetStack[openSheetStack.length - 1] !== stackEntry) return;
       if (event.key === 'Escape') {
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || isInLiveLayer(event.target)) return;
         event.stopPropagation();
         latestOnCloseRef.current();
         return;
       }
       const panel = panelRef.current;
       if (event.key !== 'Tab' || !panel) return;
-      const tabbable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        isTabbable,
-      );
-      if (!tabbable.length) {
+      const panelTabbables = tabbablesIn(panel);
+      const cycle = focusCycleWithLiveLayers(panelTabbables, tabbablesIn);
+      if (!cycle.length) {
         event.preventDefault();
         return;
       }
-      const first = tabbable[0];
-      const last = tabbable[tabbable.length - 1];
-      const active = document.activeElement;
-      const isInside = panel.contains(active);
-      if (event.shiftKey && (active === first || active === panel || !isInside)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !isInside)) {
-        event.preventDefault();
-        first.focus();
-      }
+      const target = trappedTabTarget(panel, panelTabbables, cycle, event.shiftKey);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
     };
     document.addEventListener('keydown', handleKeyDown, true);
     return () => {
