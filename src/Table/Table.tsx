@@ -31,6 +31,8 @@ export interface TableProps<Row = unknown> {
   rowLabel?: (row: Row, index: number) => string;
   rowActions?: (row: Row, index: number) => ReactNode;
   rowBreakAfter?: (row: Row, index: number) => ReactNode;
+  rowBreakStyle?: (row: Row, index: number) => TableRowBreakStyle;
+  rowGroupBefore?: (row: Row, index: number) => TableRowGroup | null | undefined;
   rowAccent?: (row: Row, index: number) => TableRowAccent | null | undefined;
   onRowClick?: (row: Row, index: number) => void;
   className?: string;
@@ -38,11 +40,31 @@ export interface TableProps<Row = unknown> {
 
 export type TableRowAccent = 'warning';
 
+export type TableRowBreakStyle = 'strong' | 'dashed';
+
+export interface TableRowGroup {
+  title: ReactNode;
+  detail?: ReactNode;
+}
+
+const ROW_BREAK_EDGES: Record<TableRowBreakStyle, string> = {
+  strong: 'border-t-[length:var(--stroke-strong)] border-t-[var(--label)]',
+  dashed:
+    'border-t-[length:var(--hairline)] [border-top-style:dashed] border-t-[var(--label-tertiary)]',
+};
+
 const ROW_ACCENT: Record<TableRowAccent, string> = {
   warning: 'shadow-[inset_3px_0_0_var(--warning-solid)]',
 };
 
 type CheckState = 'true' | 'false' | 'mixed';
+
+interface TableSegment<Row> {
+  key: string;
+  index: number;
+  group: TableRowGroup | null;
+  rows: { row: Row; index: number }[];
+}
 
 const CONTROL_SELECTOR = 'a, button, input, select, textarea, label, [role="button"]';
 
@@ -164,6 +186,8 @@ export const Table = <Row,>({
   rowLabel,
   rowActions,
   rowBreakAfter,
+  rowBreakStyle,
+  rowGroupBefore,
   rowAccent,
   onRowClick,
   className,
@@ -202,6 +226,92 @@ export const Table = <Row,>({
       HAIRLINE_BELOW,
       isNumeric ? 'text-right' : 'text-left',
     );
+
+  const renderRow = (row: Row, index: number, startsGroup: boolean) => {
+    const identifier = idOf(row, index);
+    const isSelected = selection.includes(identifier);
+    const ariaSelected = isSelected ? true : selectedIds || selectable ? false : undefined;
+    const cellClass = (isNumeric: boolean) =>
+      joinClasses(
+        CELL_SIZES[size],
+        'align-middle',
+        isNumeric ? 'text-right tabular-nums' : 'text-left',
+        divider && (index > 0 || startsGroup) && HAIRLINE_ABOVE,
+        isSelected
+          ? 'bg-[var(--tint-fill)]'
+          : zebra && index % 2 === 1
+            ? 'bg-[var(--bg-secondary)] group-hover:bg-[var(--fill-tertiary)]'
+            : 'group-hover:bg-[var(--fill-tertiary)]',
+      );
+    const accent = rowAccent?.(row, index);
+    const leadClass = accent ? ROW_ACCENT[accent] : undefined;
+    const rowBreak = rowBreakAfter?.(row, index);
+    return (
+      <React.Fragment key={identifier}>
+        <tr
+          aria-selected={ariaSelected}
+          className={joinClasses('group', onRowClick && 'cursor-pointer')}
+          onClick={
+            onRowClick
+              ? (event) => {
+                  if (isFromControl(event.target as Element, event.currentTarget)) return;
+                  onRowClick(row, index);
+                }
+              : undefined
+          }
+        >
+          {selectable ? (
+            <td className={joinClasses(cellClass(false), 'w-10 pr-0', leadClass)}>
+              <TableCheckbox
+                state={isSelected ? 'true' : 'false'}
+                label={`Select ${labelOf(row, index)}`}
+                onToggle={() => toggleRow(identifier)}
+              />
+            </td>
+          ) : null}
+          {columns.map((column, columnIndex) => (
+            <td
+              key={column.key}
+              className={joinClasses(
+                cellClass(column.align === 'right'),
+                !selectable && columnIndex === 0 && leadClass,
+              )}
+            >
+              {column.cell ? column.cell(row, index) : readCell(row, column.key)}
+            </td>
+          ))}
+          {rowActions ? (
+            <td className={joinClasses(cellClass(true), 'w-[1%] whitespace-nowrap')}>
+              {rowActions(row, index)}
+            </td>
+          ) : null}
+        </tr>
+        {rowBreak ? (
+          <tr>
+            <td
+              colSpan={columnCount}
+              className={joinClasses(
+                'px-5 py-1.5 bg-[var(--bg-secondary)] border-0 border-b border-solid border-b-[var(--separator)] text-footnote font-semibold text-[var(--label)]',
+                ROW_BREAK_EDGES[rowBreakStyle?.(row, index) ?? 'strong'],
+              )}
+            >
+              {rowBreak}
+            </td>
+          </tr>
+        ) : null}
+      </React.Fragment>
+    );
+  };
+
+  const segments = rows.reduce<TableSegment<Row>[]>((built, row, index) => {
+    const group = rowGroupBefore?.(row, index) ?? null;
+    const current = built[built.length - 1];
+    if (group || !current) {
+      return [...built, { key: idOf(row, index), index, group, rows: [{ row, index }] }];
+    }
+    current.rows.push({ row, index });
+    return built;
+  }, []);
 
   return (
     <table className={joinClasses('w-full border-collapse text-[var(--label)]', className)}>
@@ -256,80 +366,36 @@ export const Table = <Row,>({
           ) : null}
         </tr>
       </thead>
-      <tbody>
-        {rows.map((row, index) => {
-          const identifier = idOf(row, index);
-          const isSelected = selection.includes(identifier);
-          const ariaSelected = isSelected ? true : selectedIds || selectable ? false : undefined;
-          const cellClass = (isNumeric: boolean) =>
-            joinClasses(
-              CELL_SIZES[size],
-              'align-middle',
-              isNumeric ? 'text-right tabular-nums' : 'text-left',
-              divider && index > 0 && HAIRLINE_ABOVE,
-              isSelected
-                ? 'bg-[var(--tint-fill)]'
-                : zebra && index % 2 === 1
-                  ? 'bg-[var(--bg-secondary)] group-hover:bg-[var(--fill-tertiary)]'
-                  : 'group-hover:bg-[var(--fill-tertiary)]',
-            );
-          const accent = rowAccent?.(row, index);
-          const leadClass = accent ? ROW_ACCENT[accent] : undefined;
-          const rowBreak = rowBreakAfter?.(row, index);
-          return (
-            <React.Fragment key={identifier}>
-              <tr
-                aria-selected={ariaSelected}
-                className={joinClasses('group', onRowClick && 'cursor-pointer')}
-                onClick={
-                  onRowClick
-                    ? (event) => {
-                        if (isFromControl(event.target as Element, event.currentTarget)) return;
-                        onRowClick(row, index);
-                      }
-                    : undefined
-                }
+      {segments.map((segment) => (
+        <tbody key={segment.key}>
+          {segment.group ? (
+            <tr>
+              <th
+                scope="rowgroup"
+                colSpan={columnCount}
+                className={joinClasses(
+                  'px-5 pt-3.5 pb-2.5 text-left font-normal',
+                  segment.index > 0 && HAIRLINE_ABOVE,
+                )}
               >
-                {selectable ? (
-                  <td className={joinClasses(cellClass(false), 'w-10 pr-0', leadClass)}>
-                    <TableCheckbox
-                      state={isSelected ? 'true' : 'false'}
-                      label={`Select ${labelOf(row, index)}`}
-                      onToggle={() => toggleRow(identifier)}
-                    />
-                  </td>
-                ) : null}
-                {columns.map((column, columnIndex) => (
-                  <td
-                    key={column.key}
-                    className={joinClasses(
-                      cellClass(column.align === 'right'),
-                      !selectable && columnIndex === 0 && leadClass,
-                    )}
-                  >
-                    {column.cell ? column.cell(row, index) : readCell(row, column.key)}
-                  </td>
-                ))}
-                {rowActions ? (
-                  <td className={joinClasses(cellClass(true), 'w-[1%] whitespace-nowrap')}>
-                    {rowActions(row, index)}
-                  </td>
-                ) : null}
-              </tr>
-              {rowBreak ? (
-                <tr>
-                  <td
-                    colSpan={columnCount}
-                    className="px-5 py-1.5 bg-[var(--bg-secondary)] border-0 border-t-[length:var(--stroke-strong)] border-b border-solid border-t-[var(--label)] border-b-[var(--separator)] text-footnote font-semibold text-[var(--label)]"
-                  >
-                    {rowBreak}
-                  </td>
-                </tr>
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </tbody>
+                <span className="flex items-baseline gap-2.5">
+                  <span className="text-subheadline font-semibold text-[var(--label)]">
+                    {segment.group.title}
+                  </span>{' '}
+                  {segment.group.detail ? (
+                    <span className="text-footnote font-normal text-[var(--label-secondary)]">
+                      {segment.group.detail}
+                    </span>
+                  ) : null}
+                </span>
+              </th>
+            </tr>
+          ) : null}
+          {segment.rows.map(({ row, index }) =>
+            renderRow(row, index, index === segment.index && segment.group !== null),
+          )}
+        </tbody>
+      ))}
     </table>
   );
 };

@@ -196,6 +196,75 @@ describe('Table row breaks and accents', () => {
     ]);
   });
 
+  it('draws a break with a dashed edge when asked', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowBreakAfter={(_row, index) => (index === 0 ? 'Not advancing 2' : null)}
+        rowBreakStyle={() => 'dashed'}
+      />,
+    );
+    const breakCell = screen.getByText('Not advancing 2');
+    expect(breakCell).toHaveClass('[border-top-style:dashed]');
+    expect(breakCell).not.toHaveClass('border-t-[length:var(--stroke-strong)]');
+  });
+
+  it('heads each group of rows with its title and detail in its own row group', () => {
+    const grouped = [
+      { id: 'a', name: 'Cadence Bio', sector: 'Diagnostics' },
+      { id: 'b', name: 'Lattice Genomics', sector: 'Diagnostics' },
+      { id: 'c', name: 'Meridian Sleep', sector: 'Therapeutics' },
+    ];
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={grouped}
+        rowId={(row) => row.id}
+        rowActions={() => <button type="button">More</button>}
+        rowGroupBefore={(row, index) =>
+          index === 0 || grouped[index - 1].sector !== row.sector
+            ? { title: row.sector, detail: '1 of 1 advance, limit 1' }
+            : null
+        }
+      />,
+    );
+    const headers = screen.getAllByRole('rowheader');
+    expect(headers.map((header) => header.textContent)).toEqual([
+      'Diagnostics 1 of 1 advance, limit 1',
+      'Therapeutics 1 of 1 advance, limit 1',
+    ]);
+    expect(headers[0]).toHaveAttribute('scope', 'rowgroup');
+    expect(headers[0]).toHaveAttribute('colspan', '2');
+    expect(headers[0]).not.toHaveClass('border-t-[length:var(--hairline)]');
+    expect(headers[1]).toHaveClass('border-t-[length:var(--hairline)]');
+    expect(screen.getByText('Diagnostics')).toHaveClass('font-semibold');
+    expect(screen.getAllByText('1 of 1 advance, limit 1')[0]).toHaveClass(
+      'text-[var(--label-secondary)]',
+    );
+    const bodies = screen.getAllByRole('rowgroup').slice(1);
+    expect(bodies.map((body) => within(body).getAllByRole('row').length)).toEqual([3, 2]);
+    expect(screen.getByText('Cadence Bio')).toHaveClass('border-t-[length:var(--hairline)]');
+  });
+
+  it('keeps one row group when no row starts a group', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowGroupBefore={() => null}
+      />,
+    );
+    expect(screen.getAllByRole('rowgroup')).toHaveLength(2);
+    expect(screen.queryByRole('rowheader')).toBeNull();
+    expect(screen.getByText('Cadence Bio')).not.toHaveClass('border-t-[length:var(--hairline)]');
+  });
+
   it('marks a row with an accent on its leading edge', () => {
     render(
       <Table
