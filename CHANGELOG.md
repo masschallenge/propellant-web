@@ -4,6 +4,19 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Table` takes `rowGroupBefore`, a function from a row to `{ title, detail }`, to head a group of
+  rows: each group gets its own `tbody` led by a `th scope="rowgroup"` spanning the table, with the
+  title in semibold subheadline and the detail in secondary footnote type beside it, and a hairline
+  between groups. The column headers are drawn once for every group, as on the Online selection
+  Advancement design grouped by sub-industry.
+- `Table` takes `rowBreakStyle`, a function from a row to `'strong'` or `'dashed'`, for the band
+  `rowBreakAfter` draws: `dashed` puts a dashed hairline in `--label-tertiary` above the band, for
+  a line inside a group or a second line after the first. The default, `strong`, is unchanged.
+
 ## 2.15.0 (2026-12-03)
 
 ### Added
