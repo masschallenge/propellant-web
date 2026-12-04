@@ -214,3 +214,53 @@ export const LineAndTies: Story = {
     />
   ),
 };
+
+const GROUPED_RANKING = [
+  { id: '1', rank: 1, company: 'Fjord Pharmacy', sector: 'Care delivery', score: '7.55' },
+  { id: '2', rank: 2, company: 'Verbena Pediatrics', sector: 'Care delivery', score: '7.45' },
+  { id: '3', rank: 3, company: 'Halcyon Telehealth', sector: 'Care delivery', score: '6.41' },
+  { id: '4', rank: 1, company: 'CareLoop', sector: 'Consumer health and wellness', score: '7.74' },
+  {
+    id: '5',
+    rank: 2,
+    company: 'Canopy Fertility',
+    sector: 'Consumer health and wellness',
+    score: '7.03',
+  },
+  {
+    id: '6',
+    rank: 3,
+    company: 'Mesa Health',
+    sector: 'Consumer health and wellness',
+    score: '6.56',
+  },
+];
+
+const GROUP_DETAILS: Record<string, string> = {
+  'Care delivery': '2 of 2 advance, limit 2',
+  'Consumer health and wellness': '1 of 1 advance, limit 1, plus 1 filled past limit',
+};
+
+export const GroupedWithDashedLines: Story = {
+  render: () => (
+    <Table
+      caption="Advancement ranking by sub-industry"
+      size="sm"
+      columns={[
+        { key: 'rank', header: '', align: 'right' },
+        { key: 'company', header: 'Startup' },
+        { key: 'sector', header: 'Sub-industry' },
+        { key: 'score', header: 'Score', align: 'right' },
+      ]}
+      rows={GROUPED_RANKING}
+      rowId={(row) => row.id}
+      rowGroupBefore={(row, index) =>
+        index === 0 || GROUPED_RANKING[index - 1].sector !== row.sector
+          ? { title: row.sector, detail: GROUP_DETAILS[row.sector] }
+          : null
+      }
+      rowBreakAfter={(row) => (row.rank === 2 ? 'Not advancing 1' : null)}
+      rowBreakStyle={() => 'dashed'}
+    />
+  ),
+};
