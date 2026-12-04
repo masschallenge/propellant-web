@@ -38,6 +38,19 @@ property and from `@masschallenge/propellant-web/version`.
   `Sheet` closes and the control that opened it is gone, focus moves to the sheet beneath, if one
   is open, instead of the page body.
 
+## 2.16.0 (2026-12-04)
+
+### Added
+
+- `Table` takes `rowGroupBefore`, a function from a row to `{ title, detail }`, to head a group of
+  rows: each group gets its own `tbody` led by a `th scope="rowgroup"` spanning the table, with the
+  title in semibold subheadline and the detail in secondary footnote type beside it, and a hairline
+  between groups. The column headers are drawn once for every group, as on the Online selection
+  Advancement design grouped by sub-industry.
+- `Table` takes `rowBreakStyle`, a function from a row to `'strong'` or `'dashed'`, for the band
+  `rowBreakAfter` draws: `dashed` puts a dashed hairline in `--label-tertiary` above the band, for
+  a line inside a group or a second line after the first. The default, `strong`, is unchanged.
+
 ## 2.15.0 (2026-12-03)
 
 ### Added
