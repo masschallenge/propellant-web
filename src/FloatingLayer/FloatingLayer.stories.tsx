@@ -68,11 +68,13 @@ const meta = {
     docs: {
       description: {
         component: [
-          'A layer on the body for a persistent control that must stay usable over every dialog, such as the bar that records a problem report. While a `Sheet` is open the rest of the page is inert and hidden from screen readers. A `FloatingLayer` is left live: people can press its controls, screen readers still reach it, and a press on it is not an outside press, so the sheet stays open.',
+          'A layer on the body for a persistent control that must stay usable over every dialog, such as the bar that records a problem report. While a `Sheet` is open the rest of the page is inert and hidden from screen readers. A `FloatingLayer` is left out of that: people can press its controls and reach them with Tab, and a press on it is not an outside press, so the sheet stays open. The sheet keeps `aria-modal`, so VoiceOver and NVDA may still leave the layer out of browse mode while the sheet is open; Tab always reaches it.',
           '',
-          'The layer covers the window above sheets, at `--layer-toast`, but only its children take presses, so place them with `absolute` or `fixed` positioning. Give the control a role and an accessible name, such as `role="group"` with an `aria-label`. Keep it small and out of the way of the dialog, because it sits on top.',
+          'The layer covers the window above sheets, at `--layer-toast`, but only its direct children take presses, so place them with `absolute` or `fixed` positioning and do not wrap them in a full width box, which would catch presses meant for the scrim. Toasts use the same layer, so a toast region and a floating layer stack in page order. Give the control a role and an accessible name, such as `role="group"` with an `aria-label`. Keep it small and out of the way of the dialog, because it sits on top.',
           '',
-          'Tab moves from the last control in an open `Sheet` or `AppShell` sidebar overlay on to the controls in each floating layer, and from the last of those back to the first control in the dialog. Shift Tab runs the other way. Escape pressed in a floating layer leaves the dialog open. Menus and popovers still close when a floating control is pressed, as they do for any press outside them.',
+          'Tab moves from the last control in an open `Sheet` or `AppShell` sidebar overlay on to the controls in each floating layer, and from the last of those back to the first control in the dialog. Shift Tab runs the other way. The `AppShell` sidebar overlay does not make the page inert, so there only Tab and Escape change. Keys pressed in a floating layer go to its own controls first, and Escape there leaves the dialog open. A `Menu` or `ComboBox` opened from the layer opens inside it, so it stays live and handles its own keys. Menus and popovers elsewhere still close when a floating control is pressed, as they do for any press outside them.',
+          '',
+          'If a floating control removes itself while it has focus, such as Stop, an open `Sheet` takes focus back on its panel.',
           '',
           'Use it only for controls that belong to the whole app and outlive any dialog. Anything that belongs to one task goes inside its `Sheet`.',
           '',
@@ -112,7 +114,7 @@ export const OverASheet: Story = {
     await waitFor(() =>
       expect(page.queryByRole('group', { name: 'Recording a problem report' })).toBeNull(),
     );
-    await expect(dialog).toBeInTheDocument();
+    await waitFor(() => expect(dialog).toHaveFocus());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
   },

@@ -20,6 +20,7 @@ describe('FloatingLayer', () => {
     expect(layer.parentElement).toBe(document.body);
     expect(layer).toHaveAttribute('data-propellant-live-layer');
     expect(layer).toHaveAttribute('data-propellant');
+    expect(layer).toHaveAttribute('data-propellant-layer-host');
   });
 
   it('sits above sheets without catching presses outside its content', () => {

@@ -19,6 +19,7 @@ export const FloatingLayer = ({ className, children, ...rest }: FloatingLayerPro
       {...rest}
       {...{ [LIVE_LAYER_ATTRIBUTE]: '' }}
       data-propellant
+      data-propellant-layer-host=""
       className={joinClasses(
         'fixed inset-0 z-[var(--layer-toast)] pointer-events-none [&>*]:pointer-events-auto',
         className,

@@ -9,10 +9,18 @@ import {
   focusCycleWithLiveLayers,
   isInLiveLayer,
   isLiveLayer,
+  tabbablesIn,
   trappedTabTarget,
 } from '../internal/liveLayer';
 
-const openSheetStack: object[] = [];
+interface OpenSheet {
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  isModal: boolean;
+}
+
+const openSheetStack: OpenSheet[] = [];
+
+const isFocusLost = () => !document.activeElement || document.activeElement === document.body;
 
 export type SheetTone = 'neutral' | 'info' | 'success' | 'warning' | 'critical';
 export type SheetSize = 'sm' | 'md' | 'md-wide' | 'lg' | 'xl' | 'full';
@@ -49,9 +57,6 @@ export interface SheetProps {
   className?: string;
   children?: ReactNode;
 }
-
-const FOCUSABLE_SELECTOR =
-  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 const SKIPPED_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK']);
 
@@ -209,16 +214,6 @@ const STACKED_SECTION = {
   bodyEdge: 'pb-[var(--space-2)]',
 } as const;
 
-const isTabbable = (element: HTMLElement) =>
-  element.tabIndex >= 0 &&
-  ((typeof element.checkVisibility === 'function'
-    ? element.checkVisibility()
-    : !element.closest('[hidden]')) ||
-    element === document.activeElement);
-
-const tabbablesIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isTabbable);
-
 export const Sheet = ({
   open,
   onClose,
@@ -280,20 +275,14 @@ export const Sheet = ({
         inertedElements.push(sibling);
       }
     }
-    const stackEntry = {};
+    const stackEntry: OpenSheet = { panelRef, isModal: !inline };
     openSheetStack.push(stackEntry);
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (openSheetStack[openSheetStack.length - 1] !== stackEntry) return;
-      if (event.key === 'Escape') {
-        if (event.defaultPrevented || isInLiveLayer(event.target)) return;
-        event.stopPropagation();
-        latestOnCloseRef.current();
-        return;
-      }
+    const isTopSheet = () => openSheetStack[openSheetStack.length - 1] === stackEntry;
+    const moveTab = (event: KeyboardEvent) => {
       const panel = panelRef.current;
-      if (event.key !== 'Tab' || !panel) return;
+      if (!panel) return;
       const panelTabbables = tabbablesIn(panel);
-      const cycle = focusCycleWithLiveLayers(panelTabbables, tabbablesIn);
+      const cycle = focusCycleWithLiveLayers(panelTabbables);
       if (!cycle.length) {
         event.preventDefault();
         return;
@@ -303,18 +292,53 @@ export const Sheet = ({
       event.preventDefault();
       target.focus();
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isTopSheet() || isInLiveLayer(event.target)) return;
+      if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
+        event.stopPropagation();
+        latestOnCloseRef.current();
+        return;
+      }
+      if (event.key === 'Tab') moveTab(event);
+    };
+    const handleLiveLayerKeyDown = (event: KeyboardEvent) => {
+      if (!isTopSheet() || !isInLiveLayer(event.target)) return;
+      if (event.key === 'Tab' && !event.defaultPrevented) moveTab(event);
+    };
+    const returnLostFocus = () => {
+      if (isTopSheet() && isFocusLost()) panelRef.current?.focus();
+    };
+    const handleFocusOut = (event: FocusEvent) => {
+      if (!event.relatedTarget) queueMicrotask(returnLostFocus);
+    };
+    const focusWatcher = inline ? null : new MutationObserver(returnLostFocus);
+    focusWatcher?.observe(document.body, { childList: true, subtree: true });
+    if (!inline) document.addEventListener('focusout', handleFocusOut);
     document.addEventListener('keydown', handleKeyDown, true);
+    document.addEventListener('keydown', handleLiveLayerKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener('keydown', handleLiveLayerKeyDown);
+      document.removeEventListener('focusout', handleFocusOut);
+      focusWatcher?.disconnect();
       openSheetStack.splice(openSheetStack.indexOf(stackEntry), 1);
       for (const element of inertedElements) {
         element.removeAttribute('inert');
         element.removeAttribute('aria-hidden');
       }
       const previouslyFocused = previouslyFocusedRef.current;
-      if (previouslyFocused instanceof HTMLElement && document.contains(previouslyFocused)) {
+      if (
+        previouslyFocused instanceof HTMLElement &&
+        previouslyFocused !== document.body &&
+        previouslyFocused.isConnected
+      ) {
         previouslyFocused.focus();
+        return;
       }
+      if (!isFocusLost()) return;
+      const modalBeneath = openSheetStack.findLast((openSheet) => openSheet.isModal);
+      modalBeneath?.panelRef.current?.focus();
     };
   }, [open]);
 

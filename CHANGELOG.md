@@ -10,17 +10,33 @@ property and from `@masschallenge/propellant-web/version`.
 
 - `FloatingLayer`, a layer on the body for a persistent control that must stay usable while a
   `Sheet` is open, such as the bar that records a problem report. An open `Sheet` makes the rest
-  of the page inert and hides it from screen readers, so a control in its own body level layer
-  could not be pressed or reached until the sheet closed. A `FloatingLayer` is left live: its
-  controls take presses without closing the sheet, screen readers still reach it, and it sits
-  above sheets at `--layer-toast`, taking presses only on its children.
+  of the page inert and sets `aria-hidden` on it, so a control in its own body level layer could
+  not be pressed or reached until the sheet closed. A `FloatingLayer` is left out of that: its
+  controls take presses without closing the sheet and keyboard users reach them with Tab. The
+  sheet keeps `aria-modal`, so VoiceOver and NVDA may still leave the layer out of browse mode
+  while the sheet is open. A `Menu` or `ComboBox` opened from the layer opens inside it and stays
+  live too.
+- The layer sits above sheets at `--layer-toast`, the same layer as toasts, so a toast region and
+  a floating layer stack in page order. Only the layer's direct children take presses: wrapping a
+  bar in a full width box makes that whole box catch presses meant for the scrim.
 
 ### Changed
 
 - Tab in an open `Sheet` or the `AppShell` sidebar overlay now moves on from the last control in
   the dialog to the controls in any `FloatingLayer`, and from the last of those back to the
-  first control in the dialog, with Shift Tab the other way. Escape pressed in a floating layer
-  leaves the dialog open. With no floating layer on the page, both behave as before.
+  first control in the dialog, with Shift Tab the other way. Keys pressed inside a floating layer
+  go to its own controls first, so a menu there handles its own Tab and Escape, and Escape there
+  leaves the dialog open. The `AppShell` sidebar overlay does not make the page inert or hidden,
+  so only Tab and Escape change there. With no floating layer on the page, both behave as before.
+- Both now skip controls hidden with CSS when they move focus, not only controls inside a
+  `hidden` element, so a hidden control can no longer hold Tab in place.
+
+### Fixed
+
+- When focus is lost while a `Sheet` is open, for example because the focused control removed
+  itself, the sheet takes focus back on its panel instead of leaving it on the page body. When a
+  `Sheet` closes and the control that opened it is gone, focus moves to the sheet beneath, if one
+  is open, instead of the page body.
 
 ## 2.15.0 (2026-12-03)
 

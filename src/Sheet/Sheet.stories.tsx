@@ -34,7 +34,7 @@ const meta = {
         component: [
           'Portalled dialog on the elevated surface over a scrim, with a focus trap and an inert background. Stacked, horizontal, or split layouts. `placement="side"` opens it as a full height panel on the right, full width on phones, for previews that sit beside the work. Footer actions sit in a right aligned row and stack full width, primary on top, on narrow screens.',
           '',
-          'Everything else on the page goes inert while the sheet is open, except a `FloatingLayer`, which stays live for an app wide control such as a recording bar. Tab moves on from the last control in the sheet to the floating controls and back, and a press on them does not close the sheet.',
+          'Everything else on the page goes inert while the sheet is open, except a `FloatingLayer`, which stays live for an app wide control such as a recording bar. Tab moves on from the last control in the sheet to the floating controls and back, and a press on them does not close the sheet. If focus is lost while the sheet is open, for example because the focused control removed itself, the sheet takes it back on its panel. When the sheet closes and the control that opened it is gone, focus moves to the sheet beneath, if one is open.',
           '',
           '`layout="sectioned"` is for wide dialogs such as a list to pick from: a header bar with the title and close button, a scrolling body on the grouped background so white cards stand out, and a footer bar, split by hairlines, with no padding around the panel.',
           '',

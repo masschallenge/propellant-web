@@ -1,5 +1,18 @@
 export const LIVE_LAYER_ATTRIBUTE = 'data-propellant-live-layer';
 
+const FOCUSABLE_SELECTOR =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+const isTabbable = (element: HTMLElement) =>
+  element.tabIndex >= 0 &&
+  ((typeof element.checkVisibility === 'function'
+    ? element.checkVisibility()
+    : !element.closest('[hidden]')) ||
+    element === document.activeElement);
+
+export const tabbablesIn = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isTabbable);
+
 export const isLiveLayer = (element: Element) => element.hasAttribute(LIVE_LAYER_ATTRIBUTE);
 
 export const isInLiveLayer = (target: EventTarget | null) =>
@@ -11,10 +24,10 @@ const openLiveLayers = () =>
       element instanceof HTMLElement && isLiveLayer(element) && !element.hasAttribute('inert'),
   );
 
-export const focusCycleWithLiveLayers = (
-  containerTabbables: HTMLElement[],
-  tabbablesIn: (root: HTMLElement) => HTMLElement[],
-) => [...containerTabbables, ...openLiveLayers().flatMap(tabbablesIn)];
+export const focusCycleWithLiveLayers = (containerTabbables: HTMLElement[]) => [
+  ...containerTabbables,
+  ...openLiveLayers().flatMap(tabbablesIn),
+];
 
 export const trappedTabTarget = (
   container: HTMLElement,
