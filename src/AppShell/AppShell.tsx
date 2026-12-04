@@ -2,6 +2,12 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton';
 import { useStoredBoolean } from '../internal/useStoredBoolean';
+import {
+  focusCycleWithLiveLayers,
+  isInLiveLayer,
+  tabbablesIn,
+  trappedTabTarget,
+} from '../internal/liveLayer';
 
 export type Appearance = 'system' | 'light' | 'dark';
 
@@ -26,14 +32,6 @@ const AppShellContext = React.createContext<AppShellContextValue | null>(null);
 export const useAppShell = () => React.useContext(AppShellContext);
 
 const WIDE_QUERY = '(min-width: 1024px)';
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const focusableIn = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => !element.closest('[hidden]'),
-  );
 
 const useIsWide = () => {
   const [isWide, setIsWide] = React.useState(true);
@@ -140,26 +138,22 @@ export const AppShell = ({
     const overlay = overlayRef.current;
     if (!isOverlayOpen || !overlay) return;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const [firstFocusable] = focusableIn(overlay);
+    const [firstFocusable] = tabbablesIn(overlay);
     firstFocusable?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
+      const isFromLiveLayer = isInLiveLayer(event.target);
       if (event.key === 'Escape') {
-        setIsOverlayOpen(false);
+        if (!isFromLiveLayer) setIsOverlayOpen(false);
         return;
       }
-      if (event.key !== 'Tab') return;
-      const focusable = focusableIn(overlay);
+      if (event.key !== 'Tab' || (isFromLiveLayer && event.defaultPrevented)) return;
+      const focusable = tabbablesIn(overlay);
       if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const isInside = overlay.contains(document.activeElement);
-      if (event.shiftKey && (document.activeElement === first || !isInside)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !isInside)) {
-        event.preventDefault();
-        first.focus();
-      }
+      const cycle = focusCycleWithLiveLayers(focusable);
+      const target = trappedTabTarget(overlay, focusable, cycle, event.shiftKey);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {

@@ -316,6 +316,10 @@ contrast, target sizes and announcements for screen readers. A few things only y
   password and code fields and never block paste,
 - give anything people can drag a click or tap alternative, such as Move up and Move down buttons,
 - keep your own sticky bars, banners and toasts from covering the control that has focus,
+- put an app wide control that must keep working while a dialog is open, such as a recording bar,
+  in a `FloatingLayer`; everything else on the page goes inert under an open `Sheet`. Keyboard
+  users reach the layer with Tab, but screen readers in browse mode may not while the sheet is
+  open, so keep anything they must hear inside the sheet,
 - keep personal data out of analytics; fields mark their values private by default.
 
 ## Versioning
