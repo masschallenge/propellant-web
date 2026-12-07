@@ -6,6 +6,8 @@ import { AppShell, useAppShell } from './AppShell';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { Sidebar, SidebarItem, SidebarSection, SidebarSeparator } from '../Sidebar/Sidebar';
 import { RoleTag } from '../RoleTag/RoleTag';
+import { FloatingLayer } from '../FloatingLayer/FloatingLayer';
+import { Menu } from '../Menu/Menu';
 
 type ChangeListener = () => void;
 
@@ -169,6 +171,93 @@ describe('AppShell', () => {
     screen.getByRole('button', { name: 'Show sidebar' }).focus();
     await userEvent.tab({ shift: true });
     expect(last).toHaveFocus();
+  });
+
+  it('carries Tab through a floating layer and leaves Escape there to it', async () => {
+    stubWidth(800);
+    render(
+      <>
+        <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+          <p>Applications to review</p>
+        </AppShell>
+        <FloatingLayer>
+          <button type="button">Stop and review</button>
+        </FloatingLayer>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+    const first = within(overlay).getByRole('link', { name: 'Overview' });
+    const last = within(overlay).getByRole('link', { name: 'Startups' });
+    const stop = screen.getByRole('button', { name: 'Stop and review' });
+    last.focus();
+    await userEvent.tab();
+    expect(stop).toHaveFocus();
+    await userEvent.tab();
+    expect(first).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(stop).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
+  });
+
+  it('leaves Tab in a menu opened from a floating layer to the menu', async () => {
+    stubWidth(800);
+    render(
+      <>
+        <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+          <p>Applications to review</p>
+        </AppShell>
+        <FloatingLayer>
+          <Menu
+            trigger={<button type="button">Recording options</button>}
+            items={[{ label: 'Restart' }, { label: 'Discard' }]}
+          />
+        </FloatingLayer>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    const trigger = screen.getByRole('button', { name: 'Recording options' });
+    await userEvent.click(trigger);
+    screen.getByRole('menuitem', { name: 'Discard' }).focus();
+    await userEvent.tab();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
+  });
+
+  it('skips a floating control hidden with CSS when Tab leaves the overlay', async () => {
+    stubWidth(800);
+    Object.defineProperty(Element.prototype, 'checkVisibility', {
+      configurable: true,
+      value(this: Element) {
+        return getComputedStyle(this).display !== 'none';
+      },
+    });
+    try {
+      render(
+        <>
+          <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+            <p>Applications to review</p>
+          </AppShell>
+          <FloatingLayer>
+            <button type="button">Stop and review</button>
+            <button type="button" style={{ display: 'none' }}>
+              Resume
+            </button>
+          </FloatingLayer>
+        </>,
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+      const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+      within(overlay).getByRole('link', { name: 'Startups' }).focus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Stop and review' })).toHaveFocus();
+      await userEvent.tab();
+      expect(within(overlay).getByRole('link', { name: 'Overview' })).toHaveFocus();
+    } finally {
+      delete (Element.prototype as { checkVisibility?: unknown }).checkVisibility;
+    }
   });
 
   it('closes the overlay when a destination is chosen', async () => {

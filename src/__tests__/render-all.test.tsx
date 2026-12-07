@@ -82,6 +82,7 @@ const EXPECTED_COMPONENTS = [
   'FilterDrawer',
   'FilterPopover',
   'FilterSelect',
+  'FloatingLayer',
   'IconButton',
   'IconTile',
   'Inspector',
