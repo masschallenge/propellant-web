@@ -18,6 +18,20 @@ property and from `@masschallenge/propellant-web/version`.
   and a `--label` label, in place of the gray fill. A selected token keeps the tint. The default,
   `filled`, is unchanged.
 
+### Changed
+
+- Every invalid field hint now shows the circled exclamation icon before the message, so the error
+  is not conveyed by color alone. The shared `FieldHint` draws it in `--critical` ahead of the
+  text, aligned with the first line and with wrapped lines under the text, so `TextField`,
+  `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`, `PopUpButton`, `VerificationCodeInput` change. The wording, the `aria-describedby` link and the hint colors are unchanged, and
+  plain hints and the `hintEnd` counter have no icon.
+
+### Upgrade notes
+
+- No code change is needed; this is a visual change only. If you draw your own icon beside an
+  invalid hint, remove it, or the field will show two. Expect visual baselines of invalid fields
+  to change by the icon and a 6px indent of the message.
+
 ## 2.16.0 (2026-12-04)
 
 ### Added
