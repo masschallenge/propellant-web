@@ -6,6 +6,8 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+## 2.18.0 (2026-12-07)
+
 ### Added
 
 - `FloatingLayer`, a layer on the body for a persistent control that must stay usable while a
