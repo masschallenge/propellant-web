@@ -93,13 +93,22 @@ export interface FieldHintProps {
   children: ReactNode;
 }
 
-const ERROR_HINT = 'm-0 text-subheadline leading-[var(--type-body-line)] text-[var(--critical)]';
+const ERROR_HINT =
+  'flex items-start gap-1.5 m-0 text-subheadline leading-[var(--type-body-line)] text-[var(--critical)]';
 
-export const FieldHint = ({ id, invalid = false, className, children }: FieldHintProps) => (
-  <p id={id} className={joinClasses(invalid ? ERROR_HINT : fieldHintTone(false), className)}>
-    {children}
-  </p>
-);
+export const FieldHint = ({ id, invalid = false, className, children }: FieldHintProps) =>
+  invalid ? (
+    <p id={id} className={joinClasses(ERROR_HINT, className)}>
+      <span className="flex-none inline-flex items-center h-[var(--type-body-line)]">
+        <ErrorGlyph />
+      </span>
+      {children}
+    </p>
+  ) : (
+    <p id={id} className={joinClasses(fieldHintTone(false), className)}>
+      {children}
+    </p>
+  );
 
 export interface FieldHintRowProps {
   hint?: ReactNode;

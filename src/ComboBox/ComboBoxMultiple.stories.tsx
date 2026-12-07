@@ -25,6 +25,8 @@ const meta = {
           '',
           '`chipTone="tint"` colors the chosen tokens with the tint and keeps their weight, and an option `marker` (an icon and a label) shows on its row and its token, with the label added to the accessible name, for example to mark values that came from a search.',
           '',
+          '`chipTone="outlined"` draws white tokens with a hairline border, and `keepPlaceholder` keeps the placeholder visible after the tokens, as an "Add a tag" prompt, while screen readers still hear how many are selected.',
+          '',
           "Import: `import { ComboBox } from '@masschallenge/propellant-web'`, rendered as `<ComboBox multiple />`",
         ].join('\n'),
       },
@@ -37,7 +39,8 @@ const meta = {
     size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     panelWidth: { control: 'inline-radio', options: ['trigger', 'content'], ...appearance },
     searchable: { control: 'boolean', ...appearance },
-    chipTone: { control: 'inline-radio', options: ['neutral', 'tint'], ...appearance },
+    chipTone: { control: 'inline-radio', options: ['neutral', 'tint', 'outlined'], ...appearance },
+    keepPlaceholder: { control: 'boolean', ...appearance },
     invalid: { control: 'boolean', ...state },
     disabled: { control: 'boolean', ...state },
     label: { control: 'text', ...content },
@@ -106,6 +109,34 @@ export const TintChipsWithMarkers: Story = {
     chipTone: 'tint',
     options: markedOptions,
     defaultValue: ['climate', 'fintech'],
+  },
+};
+
+export const OutlinedChipsWithPrompt: Story = {
+  args: {
+    label: 'Tags',
+    chipTone: 'outlined',
+    keepPlaceholder: true,
+    placeholder: 'Add a tag',
+    options: markedOptions,
+    defaultValue: ['climate', 'fintech'],
+  },
+};
+
+export const PromptStaysVisible: Story = {
+  tags: ['interaction', '!autodocs'],
+  args: {
+    label: 'Tags',
+    chipTone: 'outlined',
+    keepPlaceholder: true,
+    placeholder: 'Add a tag',
+    options: markedOptions,
+    defaultValue: ['climate'],
+  },
+  play: async ({ canvasElement }) => {
+    const combobox = within(canvasElement).getByRole('combobox', { name: 'Tags' });
+    await expect(combobox).toHaveTextContent('Add a tag');
+    await expect(combobox).toHaveTextContent('1 selected');
   },
 };
 

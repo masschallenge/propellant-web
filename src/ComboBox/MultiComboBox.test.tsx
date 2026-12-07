@@ -12,6 +12,61 @@ const OPTIONS = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta'].ma
   label: name,
 }));
 
+describe('MultiComboBox outlined chips and kept placeholder', () => {
+  it('draws outlined chips on the page background', () => {
+    render(<MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} chipTone="outlined" />);
+
+    const chipClasses = screen.getByText('Alpha').parentElement?.className ?? '';
+    expect(chipClasses).toContain('var(--separator-strong)');
+    expect(chipClasses).toContain('bg-[var(--bg)]');
+  });
+
+  it('keeps neutral chips filled by default', () => {
+    render(<MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} />);
+
+    const chipClasses = screen.getByText('Alpha').parentElement?.className ?? '';
+    expect(chipClasses).not.toContain('var(--separator-strong)');
+  });
+
+  it('shows only the count for screen readers by default once something is chosen', () => {
+    render(
+      <MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} placeholder="Add a tag" />,
+    );
+
+    expect(screen.queryByText('Add a tag')).toBeNull();
+  });
+
+  it('keeps the placeholder after the chips and still announces the count', () => {
+    render(
+      <MultiComboBox
+        label="Tags"
+        options={OPTIONS}
+        value={['alpha', 'beta']}
+        placeholder="Add a tag"
+        keepPlaceholder
+      />,
+    );
+
+    const combobox = screen.getByRole('combobox', { name: 'Tags' });
+    expect(screen.getByText('Add a tag')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(combobox).getByText('2 selected')).toHaveClass('sr-only');
+  });
+
+  it('shows the kept placeholder once when nothing is chosen', () => {
+    render(
+      <MultiComboBox
+        label="Tags"
+        options={OPTIONS}
+        value={[]}
+        placeholder="Add a tag"
+        keepPlaceholder
+      />,
+    );
+
+    expect(screen.getAllByText('Add a tag')).toHaveLength(1);
+  });
+});
+
 describe('MultiComboBox chips', () => {
   it('shows the placeholder until something is chosen', () => {
     render(
