@@ -4,6 +4,14 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `Token` takes `tone="outlined"`: a capsule on `--bg` with a hairline `--separator-strong` border
+  and a `--label` label, in place of the gray fill. A selected token keeps the tint. The default,
+  `filled`, is unchanged.
+
 ## 2.16.0 (2026-12-04)
 
 ### Added
