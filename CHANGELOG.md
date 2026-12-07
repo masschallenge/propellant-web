@@ -8,6 +8,12 @@ property and from `@masschallenge/propellant-web/version`.
 
 ### Added
 
+- `ComboBox` with `multiple` takes `chipTone="outlined"`, which draws the chosen tokens as white
+  capsules with a hairline `--separator-strong` border and a `--label` label, through the new
+  `Token` outlined tone. The default, `neutral`, and `tint` are unchanged.
+- `ComboBox` with `multiple` takes `keepPlaceholder`, which keeps the placeholder visible after the
+  tokens, for an "Add a tag" prompt inside the field. Screen readers still hear "N selected" and
+  the field keeps its name. The default, `false`, is unchanged.
 - `Token` takes `tone="outlined"`: a capsule on `--bg` with a hairline `--separator-strong` border
   and a `--label` label, in place of the gray fill. A selected token keeps the tint. The default,
   `filled`, is unchanged.
