@@ -9,8 +9,8 @@ property and from `@masschallenge/propellant-web/version`.
 ### Added
 
 - `ComboBox` with `multiple` takes `chipTone="outlined"`, which draws the chosen tokens as white
-  capsules with a hairline `--separator-strong` border and a `--label` label, through the new
-  `Token` outlined tone. The default, `neutral`, and `tint` are unchanged.
+  capsules on the page background with a hairline `--separator-strong` border and a `--label`
+  label, through the new `Token` outlined tone. The default, `neutral`, and `tint` are unchanged.
 - `ComboBox` with `multiple` takes `keepPlaceholder`, which keeps the placeholder visible after the
   tokens, for an "Add a tag" prompt inside the field. Screen readers still hear "N selected" and
   the field keeps its name. The default, `false`, is unchanged.
@@ -23,8 +23,9 @@ property and from `@masschallenge/propellant-web/version`.
 - Every invalid field hint now shows the circled exclamation icon before the message, so the error
   is not conveyed by color alone. The shared `FieldHint` draws it in `--critical` ahead of the
   text, aligned with the first line and with wrapped lines under the text, so `TextField`,
-  `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`, `PopUpButton`, `VerificationCodeInput` change. The wording, the `aria-describedby` link and the hint colors are unchanged, and
-  plain hints and the `hintEnd` counter have no icon.
+  `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`, `PopUpButton` and `VerificationCodeInput`
+  change. The wording, the `aria-describedby` link and the hint colors are unchanged, and plain
+  hints and the `hintEnd` counter have no icon.
 
 ### Upgrade notes
 
