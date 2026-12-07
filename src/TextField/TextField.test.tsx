@@ -231,7 +231,7 @@ describe('TextField label emphasis', () => {
 });
 
 describe('TextField hint tone', () => {
-  it('sets an error hint as 13px critical text with no glyph or live region and keeps a plain hint quiet', () => {
+  it('sets an error hint as 13px critical text with a leading error icon and no live region and keeps a plain hint quiet', () => {
     const { rerender } = render(
       <TextField label="Zip code" invalid hint="Zip code is required." />,
     );
@@ -244,7 +244,8 @@ describe('TextField hint tone', () => {
       'text-[var(--critical)]',
     );
     expect(error).not.toHaveClass('text-footnote');
-    expect(error.querySelector('svg')).toBeNull();
+    expect(error.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(error.firstElementChild).toContainElement(error.querySelector('svg'));
     expect(screen.getByRole('textbox', { name: 'Zip code' })).toHaveAccessibleDescription(
       'Zip code is required.',
     );
@@ -252,8 +253,8 @@ describe('TextField hint tone', () => {
     rerender(<TextField label="Zip code" hint="Five digits." />);
     const hint = screen.getByText('Five digits.');
     expect(hint).toHaveClass('text-footnote', 'text-[var(--label-tertiary)]');
-    expect(hint).not.toHaveAttribute('role');
     expect(hint.querySelector('svg')).toBeNull();
+    expect(hint).not.toHaveAttribute('role');
   });
 
   it('keeps an outside description alongside its own hint', () => {

@@ -4,6 +4,35 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `ComboBox` with `multiple` takes `chipTone="outlined"`, which draws the chosen tokens as white
+  capsules on the page background with a hairline `--separator-strong` border and a `--label`
+  label, through the new `Token` outlined tone. The default, `neutral`, and `tint` are unchanged.
+- `ComboBox` with `multiple` takes `keepPlaceholder`, which keeps the placeholder visible after the
+  tokens, for an "Add a tag" prompt inside the field. Screen readers still hear "N selected" and
+  the field keeps its name. The default, `false`, is unchanged.
+- `Token` takes `tone="outlined"`: a capsule on `--bg` with a hairline `--separator-strong` border
+  and a `--label` label, in place of the gray fill. A selected token keeps the tint. The default,
+  `filled`, is unchanged.
+
+### Changed
+
+- Every invalid field hint now shows the circled exclamation icon before the message, so the error
+  is not conveyed by color alone. The shared `FieldHint` draws it in `--critical` ahead of the
+  text, aligned with the first line and with wrapped lines under the text, so `TextField`,
+  `Textarea`, `PhoneField`, `DatePicker`, `ComboBox`, `PopUpButton` and `VerificationCodeInput`
+  change. The wording, the `aria-describedby` link and the hint colors are unchanged, and plain
+  hints and the `hintEnd` counter have no icon.
+
+### Upgrade notes
+
+- No code change is needed; this is a visual change only. If you draw your own icon beside an
+  invalid hint, remove it, or the field will show two. Expect visual baselines of invalid fields
+  to change by the icon and a 6px indent of the message.
+
 ## 2.16.0 (2026-12-04)
 
 ### Added

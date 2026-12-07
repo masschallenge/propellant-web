@@ -2,11 +2,13 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 
 export type TokenSize = 'sm' | 'md';
+export type TokenTone = 'filled' | 'outlined';
 
 export interface TokenProps {
   label: string;
   children?: ReactNode;
   size?: TokenSize;
+  tone?: TokenTone;
   color?: string;
   dot?: boolean;
   icon?: ReactNode;
@@ -30,6 +32,9 @@ const isEmptyContent = (content: ReactNode) =>
   content === false ||
   content === '' ||
   (Array.isArray(content) && content.length === 0);
+
+const OUTLINED_SURFACE =
+  'bg-[var(--bg)] text-[var(--label)] shadow-[inset_0_0_0_var(--hairline)_var(--separator-strong)]';
 
 const SIZES: Record<TokenSize, string> = {
   sm: 'min-h-6 px-2.5 gap-1.5 text-subheadline',
@@ -55,6 +60,7 @@ export const Token = ({
   label,
   children,
   size = 'md',
+  tone = 'filled',
   color,
   dot = false,
   icon,
@@ -71,9 +77,11 @@ export const Token = ({
   const isToggle = Boolean(onToggle);
   const surface = selected
     ? 'bg-[var(--tint-fill)] text-[var(--tint)]'
-    : color
-      ? 'bg-[color-mix(in_srgb,var(--token-color)_16%,var(--bg))] text-[var(--label)]'
-      : 'bg-[var(--token-fill,var(--fill-secondary))] text-[var(--token-label,var(--label))]';
+    : tone === 'outlined'
+      ? OUTLINED_SURFACE
+      : color
+        ? 'bg-[color-mix(in_srgb,var(--token-color)_16%,var(--bg))] text-[var(--label)]'
+        : 'bg-[var(--token-fill,var(--fill-secondary))] text-[var(--token-label,var(--label))]';
   const style = color ? ({ '--token-color': color } as React.CSSProperties) : undefined;
 
   const content = (

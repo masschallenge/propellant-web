@@ -32,7 +32,7 @@ export interface MultiComboBoxOption {
 
 type MultiComboBoxSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
-export type MultiComboBoxChipTone = 'neutral' | 'tint';
+export type MultiComboBoxChipTone = 'neutral' | 'tint' | 'outlined';
 
 export interface MultiComboBoxProps {
   options: MultiComboBoxOption[];
@@ -50,6 +50,7 @@ export interface MultiComboBoxProps {
   searchable?: boolean;
   summarySecondary?: string;
   chipTone?: MultiComboBoxChipTone;
+  keepPlaceholder?: boolean;
   footer?: boolean;
   invalid?: boolean;
   disabled?: boolean;
@@ -103,6 +104,7 @@ export const MultiComboBox = ({
   searchable = true,
   summarySecondary,
   chipTone = 'neutral',
+  keepPlaceholder = false,
   footer = true,
   invalid = false,
   disabled = false,
@@ -374,6 +376,7 @@ export const MultiComboBox = ({
               <Token
                 key={chipValue}
                 size="sm"
+                tone={chipTone === 'outlined' ? 'outlined' : 'filled'}
                 wrap
                 label={marker ? `${chipLabel}, ${marker.label}` : chipLabel}
                 icon={marker?.icon}
@@ -416,7 +419,14 @@ export const MultiComboBox = ({
             {chosen.length === 0 ? (
               <span className="text-[var(--label-tertiary)]">{placeholder}</span>
             ) : (
-              <span className="sr-only">{`${chosen.length} selected`}</span>
+              <>
+                <span className="sr-only">{`${chosen.length} selected`}</span>
+                {keepPlaceholder ? (
+                  <span aria-hidden="true" className="text-[var(--label-tertiary)]">
+                    {placeholder}
+                  </span>
+                ) : null}
+              </>
             )}
             {summarySecondary && chosen.length ? (
               <span className="text-[var(--label-secondary)]">{summarySecondary}</span>
