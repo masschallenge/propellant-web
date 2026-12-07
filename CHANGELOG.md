@@ -6,6 +6,8 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+## 2.17.0 (2026-12-07)
+
 ### Added
 
 - `ComboBox` with `multiple` takes `chipTone="outlined"`, which draws the chosen tokens as white
