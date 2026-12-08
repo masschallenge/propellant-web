@@ -68,6 +68,7 @@ const EXPECTED_COMPONENTS = [
   'Card',
   'CheckCircleIcon',
   'Checkbox',
+  'ChoiceList',
   'ColorPicker',
   'ComboBox',
   'DatePicker',
