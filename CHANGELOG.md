@@ -6,6 +6,8 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+## 2.19.0 (2026-12-09)
+
 ### Added
 
 - `ChoiceList`: one white card of radio or checkbox rows separated by hairlines, under a heading,
