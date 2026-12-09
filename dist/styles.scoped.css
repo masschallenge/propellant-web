@@ -161,6 +161,7 @@ html [data-propellant] {
   --orange-500: #e8590c;
   --orange-700: #b4470b;
   --orange-ink: #2a1002;
+  --green-100: #e5f5cf;
   --green-300: #9bd46f;
   --green-500: #75c24a;
   --green-700: #2f6b1f;
@@ -988,6 +989,10 @@ html [data-propellant] {
   --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
   --role-tag-mentor-label: var(--on-highlight);
+  --role-tag-green-fill: var(--green-100);
+  --role-tag-green-label: var(--gray-800);
+  --role-tag-gray-fill: var(--gray-100);
+  --role-tag-gray-label: var(--gray-800);
 }
 
 [data-theme='light'] [data-propellant], [data-propellant][data-theme='light'], html [data-propellant] [data-theme='light'] {
@@ -1001,6 +1006,10 @@ html [data-propellant] {
   --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
   --role-tag-mentor-label: var(--on-highlight);
+  --role-tag-green-fill: var(--green-100);
+  --role-tag-green-label: var(--gray-800);
+  --role-tag-gray-fill: var(--gray-100);
+  --role-tag-gray-label: var(--gray-800);
 }
 
 [data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
@@ -1014,6 +1023,10 @@ html [data-propellant] {
   --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 20%, transparent);
   --role-tag-mentor-label: var(--highlight);
+  --role-tag-green-fill: color-mix(in srgb, var(--green-500) 24%, transparent);
+  --role-tag-green-label: var(--green-300);
+  --role-tag-gray-fill: var(--fill-secondary);
+  --role-tag-gray-label: var(--label-secondary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1029,6 +1042,10 @@ html:has([data-appearance='system']) [data-propellant]:not([data-theme='light'])
   --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 20%, transparent);
   --role-tag-mentor-label: var(--highlight);
+  --role-tag-green-fill: color-mix(in srgb, var(--green-500) 24%, transparent);
+  --role-tag-green-label: var(--green-300);
+  --role-tag-gray-fill: var(--fill-secondary);
+  --role-tag-gray-label: var(--label-secondary);
 }
 }
 
