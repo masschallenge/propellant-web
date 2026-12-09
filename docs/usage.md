@@ -165,7 +165,8 @@ size. An explicit `size` sets the height of any row in the list.
   `--corner-thumbnail`, cropping the logo to cover it, beside a name of up to two lines. The
   program row and its rows sit 6px in from the sidebar edge, as one inset block.
 - Pass a `RoleTag` to `accessory` to name the role a destination belongs to. Assistive technology
-  reads it once, after the label, and not at all when it repeats the label.
+  reads it once, after the label, and not at all when it repeats the label. `RoleTag` also has
+  `green` and `gray` tones for products that name a role by color, with Gray 800 text.
 - Role tags and marker numbers use the Caption 2 text style, `text-caption2`: 10px with 0.06em
   tracking. The component sets the weight.
 

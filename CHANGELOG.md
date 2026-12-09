@@ -8,6 +8,11 @@ property and from `@masschallenge/propellant-web/version`.
 
 ### Added
 
+- `RoleTag` takes `tone="green"` and `tone="gray"`, named for the colour they are. Green is a light
+  Green fill with Gray 800 text and gray is a Gray 100 fill with Gray 800 text, from the new
+  `--role-tag-green-fill`, `--role-tag-green-label`, `--role-tag-gray-fill` and
+  `--role-tag-gray-label` tokens. `--green-100` (`#e5f5cf`) is a new palette color. Every
+  existing tone and token is unchanged.
 - `StepIndicator` shows where a person is in a short multi-step flow: the steps in order, the current
   one as a pill with a filled number and `aria-current="step"`, finished ones with a check.
   `onStepSelect` lets a person go back to a finished step. Below the small breakpoint,
