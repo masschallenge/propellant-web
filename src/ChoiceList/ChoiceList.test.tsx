@@ -57,6 +57,21 @@ describe('ChoiceList single selection', () => {
 });
 
 describe('ChoiceList multiple selection', () => {
+  it('does not toggle a disabled row', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceList
+        legend="Sessions"
+        options={OPTIONS}
+        selectionMode="multiple"
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: /Evening session/ }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox', { name: /Evening session/ })).not.toBeChecked();
+  });
+
   it('toggles rows and reports the full list', async () => {
     const onChange = vi.fn();
     render(
