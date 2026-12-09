@@ -11,6 +11,7 @@ export * from './Button/Button';
 export * from './Calendar/Calendar';
 export * from './Card/Card';
 export * from './Checkbox/Checkbox';
+export * from './ChoiceList/ChoiceList';
 export * from './ColorPicker/ColorPicker';
 export * from './ComboBox/ComboBox';
 export * from './DatePicker/DatePicker';

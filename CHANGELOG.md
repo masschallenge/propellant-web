@@ -6,6 +6,16 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+### Added
+
+- `ChoiceList`: one white card of radio or checkbox rows separated by hairlines, under a heading,
+  with an optional description and an error line. `selectionMode` is `single` (radios, the
+  default) or `multiple` (checkboxes), and `value`, `defaultValue` and `onChange` work as in
+  `RadioCardGroup`. Each option takes a `label`, an optional `hint` and `disabled`. Use it for a
+  short list where each choice needs a label and a hint, such as "What brings you here" or the
+  questions on an expert application, and `RadioCardGroup` when a choice needs an icon, a badge
+  or links.
+
 ## 2.18.0 (2026-12-07)
 
 ### Added
