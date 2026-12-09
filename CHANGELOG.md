@@ -13,6 +13,10 @@ property and from `@masschallenge/propellant-web/version`.
   `--role-tag-green-fill`, `--role-tag-green-label`, `--role-tag-gray-fill` and
   `--role-tag-gray-label` tokens. `--green-100` (`#e5f5cf`) is a new palette color. Every
   existing tone and token is unchanged.
+- `SidebarItem` takes `iconTone`, `tint` by default or `label`. `label` draws the icon in the label
+  color, `--label`, for products whose navigation icons are dark. A current item, and an item in
+  the trail in the rail, keep the tint. Omit it and nothing changes. The `SidebarItemIconTone` type
+  is exported.
 
 ## 2.19.0 (2026-12-09)
 

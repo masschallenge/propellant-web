@@ -172,6 +172,8 @@ size. An explicit `size` sets the height of any row in the list.
   link; without one it is a plain row that takes no focus and no clicks. At any depth, with or
   without `media`, it starts at the top level icon column and its children take the stage indent,
   so a program nested under a persona lines up the same way with or without a logo.
+- `iconTone` is `tint` by default. Set `iconTone="label"` to draw inactive icons in the label color;
+  the current item keeps the tint. It never changes layout.
 - Put a `SidebarSeparator` between groups for a hairline. Inside a branch it lines up with the
   rows of that branch. The rail leaves it out.
 - Set `current` on the current page only. Set `inTrail` on the top level item whose branch holds
