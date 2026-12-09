@@ -11,6 +11,8 @@ const FILLS: [RoleTagTone, string][] = [
   ['judge', 'bg-[var(--warning-fill)]'],
   ['startup', 'bg-[var(--success-fill)]'],
   ['mentor', 'bg-[var(--role-tag-mentor-fill)]'],
+  ['green', 'bg-[var(--role-tag-green-fill)]'],
+  ['gray', 'bg-[var(--role-tag-gray-fill)]'],
   ['neutral', 'bg-[var(--fill-secondary)]'],
 ];
 
@@ -32,6 +34,14 @@ describe('RoleTag', () => {
   it('sets the mentor label in its own color from the mentor tokens', () => {
     render(<RoleTag tone="mentor">Mentor</RoleTag>);
     expect(screen.getByText('Mentor')).toHaveClass('text-[var(--role-tag-mentor-label)]');
+  });
+
+  it.each([
+    ['green', 'text-[var(--role-tag-green-label)]'],
+    ['gray', 'text-[var(--role-tag-gray-label)]'],
+  ] as [RoleTagTone, string][])('sets the %s label from its own tokens', (tone, label) => {
+    render(<RoleTag tone={tone}>Role</RoleTag>);
+    expect(screen.getByText('Role')).toHaveClass(label);
   });
 
   it('is neutral unless a role is named', () => {
