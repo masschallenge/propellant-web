@@ -13,6 +13,21 @@ describe('Token', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('draws the outlined tone on the page background with a hairline border', () => {
+    render(<Token label="Health" tone="outlined" />);
+    const classes = screen.getByText('Health').parentElement?.className ?? '';
+    expect(classes).toContain('bg-[var(--bg)]');
+    expect(classes).toContain('var(--separator-strong)');
+    expect(classes).not.toContain('--fill-secondary');
+  });
+
+  it('keeps the tint when an outlined token is selected', () => {
+    render(<Token label="Health" tone="outlined" selected onToggle={vi.fn()} />);
+    const classes = screen.getByRole('button', { name: 'Health' }).className;
+    expect(classes).toContain('bg-[var(--tint-fill)]');
+    expect(classes).not.toContain('var(--separator-strong)');
+  });
+
   it('toggles as a pressed button and reports the next state', async () => {
     const onToggle = vi.fn();
     render(<Token label="Hardware" onToggle={onToggle} />);

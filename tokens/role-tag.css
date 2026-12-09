@@ -1,4 +1,30 @@
+/* The aliases repeat in each theme block on purpose: a nested theme must re-resolve them. */
 :root {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
+  --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
+  --role-tag-mentor-label: var(--on-highlight);
+  --role-tag-green-fill: var(--green-100);
+  --role-tag-green-label: var(--gray-800);
+  --role-tag-gray-fill: var(--gray-100);
+  --role-tag-gray-label: var(--gray-800);
+}
+
+[data-theme='light'] {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
   --role-tag-mentor-label: var(--on-highlight);
   --role-tag-green-fill: var(--green-100);
@@ -8,6 +34,14 @@
 }
 
 [data-theme='dark'] {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 20%, transparent);
   --role-tag-mentor-label: var(--highlight);
   --role-tag-green-fill: color-mix(in srgb, var(--green-500) 24%, transparent);

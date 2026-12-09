@@ -6,6 +6,8 @@ import { AppShell, useAppShell } from './AppShell';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { Sidebar, SidebarItem, SidebarSection, SidebarSeparator } from '../Sidebar/Sidebar';
 import { RoleTag } from '../RoleTag/RoleTag';
+import { FloatingLayer } from '../FloatingLayer/FloatingLayer';
+import { Menu } from '../Menu/Menu';
 
 type ChangeListener = () => void;
 
@@ -117,6 +119,38 @@ describe('AppShell', () => {
     expect(toggle).toHaveFocus();
   });
 
+  it('offers its own sidebar toggle on compact screens when there is no toolbar', async () => {
+    stubWidth(800);
+    renderShell({ toolbar: undefined, sidebarToggleLabel: 'Show navigation' });
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Show navigation' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+    expect(toggle).toHaveAttribute('aria-controls', overlay.id);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+  });
+
+  it('leaves its toggle out when the product brings its own', () => {
+    stubWidth(800);
+    renderShell({ toolbar: undefined, showsSidebarToggle: false });
+    expect(screen.queryByRole('button', { name: 'Show sidebar' })).not.toBeInTheDocument();
+  });
+
+  it('leaves the toggle to the toolbar, and shows none on wide screens without one', () => {
+    stubWidth(800);
+    renderShell();
+    expect(screen.getAllByRole('button', { name: 'Show sidebar' })).toHaveLength(1);
+    cleanup();
+    stubWidth(1280);
+    renderShell({ toolbar: undefined });
+    expect(screen.queryByRole('button', { name: 'Show sidebar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Console' })).toBeInTheDocument();
+  });
+
   it('keeps Tab focus inside the overlay', async () => {
     stubWidth(800);
     renderShell();
@@ -137,6 +171,93 @@ describe('AppShell', () => {
     screen.getByRole('button', { name: 'Show sidebar' }).focus();
     await userEvent.tab({ shift: true });
     expect(last).toHaveFocus();
+  });
+
+  it('carries Tab through a floating layer and leaves Escape there to it', async () => {
+    stubWidth(800);
+    render(
+      <>
+        <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+          <p>Applications to review</p>
+        </AppShell>
+        <FloatingLayer>
+          <button type="button">Stop and review</button>
+        </FloatingLayer>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+    const first = within(overlay).getByRole('link', { name: 'Overview' });
+    const last = within(overlay).getByRole('link', { name: 'Startups' });
+    const stop = screen.getByRole('button', { name: 'Stop and review' });
+    last.focus();
+    await userEvent.tab();
+    expect(stop).toHaveFocus();
+    await userEvent.tab();
+    expect(first).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(stop).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
+  });
+
+  it('leaves Tab in a menu opened from a floating layer to the menu', async () => {
+    stubWidth(800);
+    render(
+      <>
+        <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+          <p>Applications to review</p>
+        </AppShell>
+        <FloatingLayer>
+          <Menu
+            trigger={<button type="button">Recording options</button>}
+            items={[{ label: 'Restart' }, { label: 'Discard' }]}
+          />
+        </FloatingLayer>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+    const trigger = screen.getByRole('button', { name: 'Recording options' });
+    await userEvent.click(trigger);
+    screen.getByRole('menuitem', { name: 'Discard' }).focus();
+    await userEvent.tab();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
+  });
+
+  it('skips a floating control hidden with CSS when Tab leaves the overlay', async () => {
+    stubWidth(800);
+    Object.defineProperty(Element.prototype, 'checkVisibility', {
+      configurable: true,
+      value(this: Element) {
+        return getComputedStyle(this).display !== 'none';
+      },
+    });
+    try {
+      render(
+        <>
+          <AppShell sidebar={sidebar} toolbar={<Toolbar title="Round 1" />}>
+            <p>Applications to review</p>
+          </AppShell>
+          <FloatingLayer>
+            <button type="button">Stop and review</button>
+            <button type="button" style={{ display: 'none' }}>
+              Resume
+            </button>
+          </FloatingLayer>
+        </>,
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Show sidebar' }));
+      const overlay = screen.getByRole('dialog', { name: 'Navigation' });
+      within(overlay).getByRole('link', { name: 'Startups' }).focus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Stop and review' })).toHaveFocus();
+      await userEvent.tab();
+      expect(within(overlay).getByRole('link', { name: 'Overview' })).toHaveFocus();
+    } finally {
+      delete (Element.prototype as { checkVisibility?: unknown }).checkVisibility;
+    }
   });
 
   it('closes the overlay when a destination is chosen', async () => {
@@ -519,7 +640,7 @@ describe('AppShell', () => {
         'w-8.5',
         'h-5',
         'rounded-[var(--corner-sm)]',
-        'object-cover',
+        'object-contain',
         'shadow-[inset_0_0_0_1px_var(--separator)]',
       );
       expect(screen.getByRole('link', { name: 'Online review, in progress' })).toBeInTheDocument();

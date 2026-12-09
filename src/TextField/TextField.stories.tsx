@@ -2,6 +2,7 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { TextField } from './TextField';
+import { Avatar } from '../Avatar/Avatar';
 import { field, VStack } from '../../.storybook/stack';
 import { appearance, content, hide, state } from '../../.storybook/controls';
 
@@ -18,6 +19,9 @@ const meta = {
       description: {
         component: [
           'Single-line text input with label, hint, icons, addons, password toggle, stepper, tags, and file upload.',
+          'Sizes run `sm` (28px, subheadline), `md` (32px, callout, the default), `md-lg` (36px, callout) and `lg` (40px, body), from the `--control-*` tokens.',
+          'Inline tags commit on Enter, comma or blur. `onTagAdd` can rewrite a draft or refuse it by returning `null`, which keeps the draft so the field can show an invalid hint. `getTagLabel` and `getTagIcon` show a name and a leading icon, such as an avatar, for a tag value such as an email. `visibleTagLimit` shows only the first tags and a button that reveals the rest.',
+          '`readOnly` fields sit on a gray fill with the text at full strength, and `locked` adds a trailing lock for values the person cannot change.',
           '',
           "Import: `import { TextField } from '@masschallenge/propellant-web'`",
         ].join('\n'),
@@ -26,7 +30,7 @@ const meta = {
   },
   args: { label: 'Work email', placeholder: 'judge@example.com', size: 'md' },
   argTypes: {
-    size: { control: 'inline-radio', options: SIZES, ...appearance },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'md-lg', 'lg'], ...appearance },
     emphasis: { control: 'inline-radio', options: ['default', 'strong'], ...appearance },
     required: { control: 'boolean', ...state },
     invalid: { control: 'boolean', ...state },
@@ -57,14 +61,24 @@ export const Sizes: Story = {
   ),
 };
 export const Invalid: Story = {
-  args: { invalid: true, hint: 'Enter an email address like judge@example.com.' },
+  args: {
+    invalid: true,
+    defaultValue: 'maya.patel@ardenhealth',
+    hint: 'Enter a full email address, like name@example.org.',
+  },
 };
 export const WithHint: Story = {
   args: { hint: 'We send round reminders to this address.' },
 };
 export const Disabled: Story = { args: { disabled: true } };
 export const Password: Story = {
-  args: { label: 'Password', passwordToggle: true, type: 'password', placeholder: '' },
+  args: {
+    label: 'Password',
+    passwordToggle: true,
+    type: 'password',
+    autoComplete: 'current-password',
+    placeholder: '',
+  },
 };
 const PanelCountStepper = () => {
   const [panels, setPanels] = React.useState('1');
@@ -144,4 +158,68 @@ export const StrongLabelWithCounter: Story = {
       canvas.getByRole('textbox', { name: 'What does your startup do?' }),
     ).toHaveAccessibleDescription('One line, plain language. 0/80 characters');
   },
+};
+
+const KNOWN_PEOPLE: Record<string, { name: string; initials: string }> = {
+  'ada@example.org': { name: 'Ada Lovelace', initials: 'AL' },
+  'grace@example.org': { name: 'Grace Hopper', initials: 'GH' },
+};
+
+const isEmail = (draft: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft);
+
+const InviteRecipients = () => {
+  const [recipients, setRecipients] = React.useState([
+    'ada@example.org',
+    'grace@example.org',
+    'sam@example.org',
+    'lee@example.org',
+  ]);
+  const [isDraftInvalid, setIsDraftInvalid] = React.useState(false);
+  return (
+    <TextField
+      label="Email or name"
+      placeholder="Add people"
+      tags={recipients}
+      onTagsChange={setRecipients}
+      visibleTagLimit={3}
+      invalid={isDraftInvalid}
+      hint={isDraftInvalid ? 'Enter a valid email address.' : undefined}
+      onTagAdd={(draft) => {
+        const accepted = isEmail(draft);
+        setIsDraftInvalid(!accepted);
+        return accepted ? draft.toLowerCase() : null;
+      }}
+      getTagLabel={(tag) => KNOWN_PEOPLE[tag]?.name ?? tag}
+      getTagIcon={(tag) =>
+        KNOWN_PEOPLE[tag] ? (
+          <Avatar size="xs" initials={KNOWN_PEOPLE[tag].initials} alt={KNOWN_PEOPLE[tag].name} />
+        ) : null
+      }
+    />
+  );
+};
+
+export const RecipientTags: Story = {
+  render: () => <InviteRecipients />,
+  tags: ['interaction'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Email or name' });
+    await userEvent.click(canvas.getByRole('button', { name: '1 more' }));
+    await expect(canvas.getByText('lee@example.org')).toBeInTheDocument();
+    await userEvent.type(input, 'nope,');
+    await expect(input).toHaveValue('nope');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'new@example.org,');
+    await expect(canvas.getByText('new@example.org')).toBeInTheDocument();
+  },
+};
+
+export const ReadOnly: Story = {
+  render: () => (
+    <VStack>
+      <TextField label="Role" readOnly locked value="Evaluator" />
+      <TextField label="Program" readOnly value="HealthTech Traction 2027" />
+    </VStack>
+  ),
 };

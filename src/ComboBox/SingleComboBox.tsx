@@ -7,6 +7,7 @@ import {
   AnchoredSearchField,
   FieldChevron,
   OptionCheckmark,
+  type AnchoredPanelWidth,
   anchoredOptionClasses,
   anchoredPanelStyle,
   useAnchoredPosition,
@@ -25,7 +26,7 @@ export interface ComboBoxOption {
   disabled?: boolean;
 }
 
-export type ComboBoxSize = 'sm' | 'md' | 'lg';
+export type ComboBoxSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
 export interface SingleComboBoxProps {
   options: ComboBoxOption[];
@@ -35,6 +36,7 @@ export interface SingleComboBoxProps {
   label?: string;
   hideLabel?: boolean;
   ariaLabel?: string;
+  'aria-describedby'?: string;
   footer?: (close: (refocus?: boolean) => void) => ReactNode;
   overline?: string;
   hint?: string;
@@ -42,6 +44,7 @@ export interface SingleComboBoxProps {
   searchPlaceholder?: string;
   emptyText?: string;
   size?: ComboBoxSize;
+  panelWidth?: AnchoredPanelWidth;
   invalid?: boolean;
   disabled?: boolean;
   required?: boolean;
@@ -59,6 +62,7 @@ interface OptionGroup {
 const TRIGGER_SIZES: Record<ComboBoxSize, string> = {
   sm: 'gap-2 min-h-[var(--control-sm)] px-2.5 text-subheadline',
   md: 'gap-2 min-h-[var(--control-md)] px-3 text-callout',
+  'md-lg': 'gap-2 min-h-[var(--control-md-lg)] px-3 text-callout',
   lg: 'gap-2.5 min-h-[var(--control-lg)] px-3.5 text-body',
 };
 
@@ -96,6 +100,7 @@ export const SingleComboBox = ({
   label,
   hideLabel = false,
   ariaLabel,
+  'aria-describedby': describedByProp,
   footer,
   overline,
   hint,
@@ -103,6 +108,7 @@ export const SingleComboBox = ({
   searchPlaceholder = 'Search…',
   emptyText = 'No results',
   size = 'md',
+  panelWidth = 'trigger',
   invalid = false,
   disabled = false,
   required = false,
@@ -116,6 +122,7 @@ export const SingleComboBox = ({
   const listId = `${fieldId}-list`;
   const labelId = `${fieldId}-label`;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const describedBy = [describedByProp, hintId].filter(Boolean).join(' ') || undefined;
   const accessibleName = label || ariaLabel;
   const [internalValue, setInternalValue] = React.useState<string | null>(defaultValue ?? null);
   const currentValue = value === undefined ? internalValue : value;
@@ -385,7 +392,7 @@ export const SingleComboBox = ({
           aria-invalid={invalid || undefined}
           aria-required={required || undefined}
           aria-disabled={disabled || undefined}
-          aria-describedby={hintId}
+          aria-describedby={describedBy}
           className={joinClasses(
             'propellant-field items-center w-full text-left text-[var(--label)]',
             TRIGGER_SIZES[size],
@@ -449,7 +456,7 @@ export const SingleComboBox = ({
                 clear();
               }}
               onKeyDown={(event) => event.stopPropagation()}
-              className="relative ml-auto flex-none flex items-center justify-center w-[var(--icon-md)] h-[var(--icon-md)] p-0 border-0 bg-transparent cursor-pointer rounded-full text-[var(--label-tertiary)] hover:text-[var(--label-secondary)] focus-visible:outline-[length:var(--focus-width)] focus-visible:outline-solid focus-visible:outline-offset-[var(--focus-offset)] focus-visible:outline-[var(--focus-color)] before:content-[''] before:absolute before:top-1/2 before:left-1/2 before:w-[var(--hit-target)] before:h-[var(--hit-target)] before:-translate-x-1/2 before:-translate-y-1/2"
+              className="ml-auto flex-none flex items-center justify-center w-[var(--hit-target)] h-[var(--hit-target)] -mr-[calc((var(--hit-target)-var(--icon-md))/2)] -my-[calc((var(--hit-target)-var(--icon-md))/2)] p-0 border-0 bg-transparent cursor-pointer rounded-full text-[var(--label-tertiary)] hover:text-[var(--label-secondary)] focus-visible:outline-[length:var(--focus-width)] focus-visible:outline-solid focus-visible:outline-offset-[calc(var(--focus-offset)-(var(--hit-target)-var(--icon-md))/2)] focus-visible:outline-[var(--focus-color)]"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -473,7 +480,11 @@ export const SingleComboBox = ({
           <AnchoredLayer host={layerHost} isPrivate={isPrivate}>
             <div
               ref={panelRef}
-              style={anchoredPanelStyle(position, { matchWidth: true, capsHeight: false })}
+              style={anchoredPanelStyle(position, {
+                matchWidth: true,
+                fitsContent: panelWidth === 'content',
+                capsHeight: false,
+              })}
               className={joinClasses(ANCHORED_SURFACE_CLASSES, 'overflow-hidden text-callout')}
             >
               <div className="px-1.5 pt-1.5 pb-1">

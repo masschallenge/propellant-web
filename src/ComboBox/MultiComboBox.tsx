@@ -7,6 +7,7 @@ import {
   FieldChevron,
   anchoredOptionClasses,
   anchoredPanelStyle,
+  type AnchoredPanelWidth,
   useAnchoredPosition,
 } from '../internal/anchoredLayer';
 import { Button } from '../Button/Button';
@@ -29,9 +30,9 @@ export interface MultiComboBoxOption {
   marker?: MultiComboBoxOptionMarker;
 }
 
-type MultiComboBoxSize = 'sm' | 'md' | 'lg';
+type MultiComboBoxSize = 'sm' | 'md' | 'md-lg' | 'lg';
 
-export type MultiComboBoxChipTone = 'neutral' | 'tint';
+export type MultiComboBoxChipTone = 'neutral' | 'tint' | 'outlined';
 
 export interface MultiComboBoxProps {
   options: MultiComboBoxOption[];
@@ -40,13 +41,16 @@ export interface MultiComboBoxProps {
   onChange?: (value: string[]) => void;
   label?: string;
   ariaLabel?: string;
+  'aria-describedby'?: string;
   labelHelp?: string;
   hint?: string;
   placeholder?: string;
   size?: MultiComboBoxSize;
+  panelWidth?: AnchoredPanelWidth;
   searchable?: boolean;
   summarySecondary?: string;
   chipTone?: MultiComboBoxChipTone;
+  keepPlaceholder?: boolean;
   footer?: boolean;
   invalid?: boolean;
   disabled?: boolean;
@@ -59,6 +63,7 @@ export interface MultiComboBoxProps {
 const FIELD_SIZES: Record<MultiComboBoxSize, string> = {
   sm: 'min-h-[var(--control-sm)] text-subheadline',
   md: 'min-h-[var(--control-md)] text-callout',
+  'md-lg': 'min-h-[var(--control-md-lg)] text-callout',
   lg: 'min-h-[var(--control-lg)] text-body',
 };
 
@@ -90,13 +95,16 @@ export const MultiComboBox = ({
   onChange,
   label,
   ariaLabel,
+  'aria-describedby': describedByProp,
   labelHelp,
   hint,
   placeholder = 'Select…',
   size = 'md',
+  panelWidth = 'trigger',
   searchable = true,
   summarySecondary,
   chipTone = 'neutral',
+  keepPlaceholder = false,
   footer = true,
   invalid = false,
   disabled = false,
@@ -109,6 +117,7 @@ export const MultiComboBox = ({
   const fieldId = id || generatedId;
   const listId = `${fieldId}-list`;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const describedBy = [describedByProp, hintId].filter(Boolean).join(' ') || undefined;
   const [internalValue, setInternalValue] = React.useState<string[]>(defaultValue);
   const chosen: string[] = value === undefined ? internalValue : Array.isArray(value) ? value : [];
   const [isOpen, setIsOpen] = React.useState(false);
@@ -367,6 +376,7 @@ export const MultiComboBox = ({
               <Token
                 key={chipValue}
                 size="sm"
+                tone={chipTone === 'outlined' ? 'outlined' : 'filled'}
                 wrap
                 label={marker ? `${chipLabel}, ${marker.label}` : chipLabel}
                 icon={marker?.icon}
@@ -400,7 +410,7 @@ export const MultiComboBox = ({
             aria-expanded={isOpen}
             aria-controls={isOpen ? listId : undefined}
             aria-invalid={invalid || undefined}
-            aria-describedby={hintId}
+            aria-describedby={describedBy}
             aria-activedescendant={isOpen && shown.length ? optionId(activeIndex) : undefined}
             onClick={() => setIsOpen(!isOpen)}
             onKeyDown={handleTriggerKeyDown}
@@ -409,7 +419,14 @@ export const MultiComboBox = ({
             {chosen.length === 0 ? (
               <span className="text-[var(--label-tertiary)]">{placeholder}</span>
             ) : (
-              <span className="sr-only">{`${chosen.length} selected`}</span>
+              <>
+                <span className="sr-only">{`${chosen.length} selected`}</span>
+                {keepPlaceholder ? (
+                  <span aria-hidden="true" className="text-[var(--label-tertiary)]">
+                    {placeholder}
+                  </span>
+                ) : null}
+              </>
             )}
             {summarySecondary && chosen.length ? (
               <span className="text-[var(--label-secondary)]">{summarySecondary}</span>
@@ -422,7 +439,11 @@ export const MultiComboBox = ({
           <AnchoredLayer isPrivate={isPrivate}>
             <div
               ref={panelRef}
-              style={anchoredPanelStyle(position, { matchWidth: true, capsHeight: false })}
+              style={anchoredPanelStyle(position, {
+                matchWidth: true,
+                fitsContent: panelWidth === 'content',
+                capsHeight: false,
+              })}
               className={joinClasses(
                 ANCHORED_SURFACE_CLASSES,
                 'min-w-[16.25rem] overflow-hidden text-callout',

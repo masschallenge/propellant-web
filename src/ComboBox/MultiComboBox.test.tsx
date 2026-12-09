@@ -12,6 +12,61 @@ const OPTIONS = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta'].ma
   label: name,
 }));
 
+describe('MultiComboBox outlined chips and kept placeholder', () => {
+  it('draws outlined chips on the page background', () => {
+    render(<MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} chipTone="outlined" />);
+
+    const chipClasses = screen.getByText('Alpha').parentElement?.className ?? '';
+    expect(chipClasses).toContain('var(--separator-strong)');
+    expect(chipClasses).toContain('bg-[var(--bg)]');
+  });
+
+  it('keeps neutral chips filled by default', () => {
+    render(<MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} />);
+
+    const chipClasses = screen.getByText('Alpha').parentElement?.className ?? '';
+    expect(chipClasses).not.toContain('var(--separator-strong)');
+  });
+
+  it('shows only the count for screen readers by default once something is chosen', () => {
+    render(
+      <MultiComboBox label="Tags" options={OPTIONS} value={['alpha']} placeholder="Add a tag" />,
+    );
+
+    expect(screen.queryByText('Add a tag')).toBeNull();
+  });
+
+  it('keeps the placeholder after the chips and still announces the count', () => {
+    render(
+      <MultiComboBox
+        label="Tags"
+        options={OPTIONS}
+        value={['alpha', 'beta']}
+        placeholder="Add a tag"
+        keepPlaceholder
+      />,
+    );
+
+    const combobox = screen.getByRole('combobox', { name: 'Tags' });
+    expect(screen.getByText('Add a tag')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(combobox).getByText('2 selected')).toHaveClass('sr-only');
+  });
+
+  it('shows the kept placeholder once when nothing is chosen', () => {
+    render(
+      <MultiComboBox
+        label="Tags"
+        options={OPTIONS}
+        value={[]}
+        placeholder="Add a tag"
+        keepPlaceholder
+      />,
+    );
+
+    expect(screen.getAllByText('Add a tag')).toHaveLength(1);
+  });
+});
+
 describe('MultiComboBox chips', () => {
   it('shows the placeholder until something is chosen', () => {
     render(
@@ -284,5 +339,60 @@ describe('MultiComboBox chip tone and markers', () => {
     expect(
       within(screen.getByRole('option', { name: 'Healthcare' })).getByText('Healthcare'),
     ).not.toHaveAttribute('aria-hidden');
+  });
+});
+
+describe('MultiComboBox panel width', () => {
+  const longOptions = [
+    { value: 'health-it', label: 'Healthcare IT and digital health' },
+    { value: 'devices', label: 'Medical devices' },
+  ];
+
+  it('sizes the panel to its labels only when panelWidth is content', async () => {
+    const { unmount } = render(<MultiComboBox label="Sub-industries" options={longOptions} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industries' }));
+    const defaultPanel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
+    expect(defaultPanel.style.width).not.toBe('max-content');
+    unmount();
+
+    render(<MultiComboBox label="Sub-industries" panelWidth="content" options={longOptions} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industries' }));
+    const contentPanel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
+    expect(contentPanel.style.width).toBe('max-content');
+    expect(contentPanel.style.maxWidth).toBe('calc(100vw - 16px)');
+  });
+});
+
+describe('MultiComboBox md-lg size', () => {
+  it('draws the field at the 36px control height with callout text', () => {
+    render(<MultiComboBox label="Industries" options={OPTIONS} value={[]} size="md-lg" />);
+    const field = screen.getByRole('combobox', { name: 'Industries' }).closest('.propellant-field');
+    expect(field).toHaveClass('min-h-[var(--control-md-lg)]', 'text-callout');
+  });
+});
+
+describe('MultiComboBox aria-describedby', () => {
+  it('adds the app description ahead of its own hint', () => {
+    render(
+      <>
+        <p id="carried-note">From your Traction 2026 application</p>
+        <MultiComboBox
+          ariaLabel="Care settings"
+          hint="Pick any."
+          aria-describedby="carried-note"
+          options={OPTIONS}
+        />
+      </>,
+    );
+    expect(screen.getByRole('combobox', { name: 'Care settings' })).toHaveAccessibleDescription(
+      'From your Traction 2026 application Pick any.',
+    );
+  });
+
+  it('stays undescribed without a hint or an app description', () => {
+    render(<MultiComboBox ariaLabel="Care settings" options={OPTIONS} />);
+    expect(screen.getByRole('combobox', { name: 'Care settings' })).not.toHaveAttribute(
+      'aria-describedby',
+    );
   });
 });

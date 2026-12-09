@@ -15,6 +15,7 @@
 @import 'tokens/role-tag.css';
 @import 'tokens/avatar.css';
 @import 'tokens/radio-card.css';
+@import 'tokens/field.css';
 
 @import 'base/autofill.css';
 @import 'base/field-shell.css';

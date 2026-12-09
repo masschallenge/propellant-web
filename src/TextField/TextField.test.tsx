@@ -102,6 +102,15 @@ describe('TextField stepper', () => {
     expect(screen.getByRole('button', { name: 'Increment' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Decrement' })).not.toHaveAttribute('aria-disabled');
   });
+
+  it('stacks the vertical buttons in a column tall enough for two minimum targets', () => {
+    render(<TextField label="Count" stepper="vertical" defaultValue="3" />);
+
+    const column = screen.getByRole('button', { name: 'Increment' }).parentElement as HTMLElement;
+    expect(column.className).toContain('min-h-[calc(var(--target-minimum)*2)]');
+    expect(column.className).toContain('w-7');
+    expect(screen.getByRole('button', { name: 'Decrement' }).className).toContain('flex-1');
+  });
 });
 
 describe('TextField clear button', () => {
@@ -222,18 +231,30 @@ describe('TextField label emphasis', () => {
 });
 
 describe('TextField hint tone', () => {
-  it('pairs an error hint with a glyph and keeps a plain hint quiet', () => {
+  it('sets an error hint as 13px critical text with a leading error icon and no live region and keeps a plain hint quiet', () => {
     const { rerender } = render(
       <TextField label="Zip code" invalid hint="Zip code is required." />,
     );
     const error = screen.getByText('Zip code is required.');
-    expect(error).toHaveClass('text-footnote', 'text-[var(--critical)]');
-    expect(error.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(error).not.toHaveAttribute('role');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(error).toHaveClass(
+      'text-subheadline',
+      'leading-[var(--type-body-line)]',
+      'text-[var(--critical)]',
+    );
+    expect(error).not.toHaveClass('text-footnote');
+    expect(error.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(error.firstElementChild).toContainElement(error.querySelector('svg'));
+    expect(screen.getByRole('textbox', { name: 'Zip code' })).toHaveAccessibleDescription(
+      'Zip code is required.',
+    );
 
     rerender(<TextField label="Zip code" hint="Five digits." />);
     const hint = screen.getByText('Five digits.');
     expect(hint).toHaveClass('text-footnote', 'text-[var(--label-tertiary)]');
     expect(hint.querySelector('svg')).toBeNull();
+    expect(hint).not.toHaveAttribute('role');
   });
 
   it('keeps an outside description alongside its own hint', () => {
@@ -255,6 +276,18 @@ describe('TextField sizes and tags', () => {
     expect(screen.getByRole('textbox')).toHaveClass('min-h-[var(--control-md)]');
     rerender(<TextField aria-label="Name" size="lg" />);
     expect(screen.getByRole('textbox')).toHaveClass('min-h-[var(--control-lg)]');
+  });
+
+  it('draws the md-lg size at the 36px control height with callout text', () => {
+    render(<TextField aria-label="Name" size="md-lg" stepper="horizontal" />);
+    expect(screen.getByRole('textbox')).toHaveClass(
+      'min-h-[var(--control-md-lg)]',
+      'px-3',
+      'text-callout',
+    );
+    expect(screen.getByRole('button', { name: 'Decrement' })).toHaveClass(
+      'w-[var(--control-md-lg)]',
+    );
   });
 
   it('adds a tag on Enter, removes the last on Backspace and offers no remove when disabled', () => {
@@ -306,6 +339,26 @@ describe('TextField sizes and tags', () => {
       'true',
     );
   });
+
+  it('lets password managers fill a password and never blocks pasting one', () => {
+    render(
+      <TextField
+        label="Password"
+        type="password"
+        passwordToggle
+        name="password"
+        autoComplete="current-password"
+      />,
+    );
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('autocomplete', 'current-password');
+    expect(input).toHaveAttribute('name', 'password');
+    expect(fireEvent.paste(input, { clipboardData: { getData: () => 'correct horse' } })).toBe(
+      true,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('autocomplete', 'current-password');
+  });
 });
 
 describe('TextField native seams', () => {
@@ -320,5 +373,157 @@ describe('TextField native seams', () => {
   it('keeps the numeric input mode on a stepper', () => {
     render(<TextField label="Panels" stepper="horizontal" inputMode="text" />);
     expect(screen.getByRole('textbox', { name: 'Panels' })).toHaveAttribute('inputmode', 'numeric');
+  });
+});
+
+const PEOPLE: Record<string, string> = { 'ada@example.org': 'Ada Lovelace' };
+
+const InviteField = ({
+  initialTags = [],
+  onTagAdd,
+  visibleTagLimit,
+}: {
+  initialTags?: string[];
+  onTagAdd?: (draft: string) => string | null;
+  visibleTagLimit?: number;
+}) => {
+  const [tags, setTags] = useState(initialTags);
+  return (
+    <TextField
+      label="Email or name"
+      tags={tags}
+      onTagsChange={setTags}
+      onTagAdd={onTagAdd}
+      visibleTagLimit={visibleTagLimit}
+      getTagLabel={(tag) => PEOPLE[tag] ?? tag}
+      getTagIcon={(tag) => (PEOPLE[tag] ? <span data-testid={`icon-${tag}`}>AL</span> : null)}
+    />
+  );
+};
+
+describe('TextField recipient tags', () => {
+  it('shows a display name and a leading icon for known people and the raw value otherwise', () => {
+    render(<InviteField initialTags={['ada@example.org', 'sam@example.org']} />);
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-ada@example.org')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Ada Lovelace' })).toBeInTheDocument();
+    expect(screen.getByText('sam@example.org')).toBeInTheDocument();
+    expect(screen.queryByTestId('icon-sam@example.org')).not.toBeInTheDocument();
+  });
+
+  it('commits a draft on Enter, on comma and on blur', () => {
+    render(<InviteField />);
+    const input = screen.getByRole('textbox', { name: 'Email or name' }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'one@example.org' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.change(input, { target: { value: 'two@example.org' } });
+    fireEvent.keyDown(input, { key: ',' });
+    fireEvent.change(input, { target: { value: 'three@example.org' } });
+    fireEvent.blur(input);
+    ['one@example.org', 'two@example.org', 'three@example.org'].forEach((email) =>
+      expect(screen.getByText(email)).toBeInTheDocument(),
+    );
+    expect(input.value).toBe('');
+  });
+
+  it('adds what onTagAdd returns and keeps the draft when it refuses', () => {
+    const onTagAdd = vi.fn((draft: string) => (draft.includes('@') ? draft.toLowerCase() : null));
+    render(<InviteField onTagAdd={onTagAdd} />);
+    const input = screen.getByRole('textbox', { name: 'Email or name' }) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'not an email' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onTagAdd).toHaveBeenCalledWith('not an email');
+    expect(input.value).toBe('not an email');
+    expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'Ada@Example.org' } });
+    fireEvent.keyDown(input, { key: ',' });
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(input.value).toBe('');
+  });
+
+  it('shows only the first tags with a more button that reveals the rest', () => {
+    render(
+      <InviteField
+        visibleTagLimit={2}
+        initialTags={['a@example.org', 'b@example.org', 'c@example.org', 'd@example.org']}
+      />,
+    );
+    expect(screen.getByText('b@example.org')).toBeInTheDocument();
+    expect(screen.queryByText('c@example.org')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '2 more' }));
+    expect(screen.getByText('d@example.org')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '2 more' })).not.toBeInTheDocument();
+  });
+
+  it('moves focus to the input when the more button goes away', () => {
+    render(<InviteField visibleTagLimit={1} initialTags={['a@example.org', 'b@example.org']} />);
+    const more = screen.getByRole('button', { name: '1 more' });
+    more.focus();
+    fireEvent.click(more);
+    expect(screen.getByRole('textbox', { name: 'Email or name' })).toHaveFocus();
+  });
+
+  it('names the more button with moreTagsLabel', () => {
+    render(
+      <TextField
+        label="Email or name"
+        tags={['a@example.org', 'b@example.org']}
+        visibleTagLimit={1}
+        moreTagsLabel={(hiddenCount) => `+${hiddenCount}`}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '+1' })).toBeInTheDocument();
+  });
+});
+
+describe('TextField read only', () => {
+  it('fills the shell, keeps the label colour and adds a lock only when locked', () => {
+    const { rerender, container } = render(
+      <TextField label="Program" readOnly value="HealthTech Traction 2027" />,
+    );
+    const shell = container.querySelector('.propellant-field') as HTMLElement;
+    expect(shell).toHaveAttribute('data-readonly', 'true');
+    expect(screen.getByRole('textbox', { name: 'Program' })).toHaveClass('text-[var(--label)]');
+    expect(shell.querySelector('rect')).toBeNull();
+    rerender(<TextField label="Program" readOnly locked value="Evaluator" />);
+    expect(shell.querySelector('rect')).not.toBeNull();
+    expect(shell.parentElement).not.toHaveClass('opacity-[var(--opacity-disabled)]');
+  });
+
+  it('leaves editable fields on the plain surface', () => {
+    const { container } = render(<TextField label="Name" />);
+    expect(container.querySelector('.propellant-field')).not.toHaveAttribute('data-readonly');
+  });
+});
+
+describe('TextField tag drafts', () => {
+  it('ignores an empty blur and clears a duplicate draft without adding it', () => {
+    render(<InviteField initialTags={['a@example.org']} />);
+    const input = screen.getByRole('textbox', { name: 'Email or name' }) as HTMLInputElement;
+    fireEvent.blur(input);
+    fireEvent.change(input, { target: { value: 'a@example.org' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.getAllByText('a@example.org')).toHaveLength(1);
+    expect(input.value).toBe('');
+  });
+
+  it('passes blur through on a plain field', () => {
+    const onBlur = vi.fn();
+    render(<TextField label="Name" onBlur={onBlur} />);
+    fireEvent.blur(screen.getByRole('textbox', { name: 'Name' }));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('cuts outer tags to the limit too', () => {
+    render(
+      <TextField
+        label="Email or name"
+        tagPlacement="outer"
+        tags={['a@example.org', 'b@example.org']}
+        visibleTagLimit={1}
+      />,
+    );
+    expect(screen.queryByText('b@example.org')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 more' })).toBeInTheDocument();
   });
 });

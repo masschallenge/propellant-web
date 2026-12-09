@@ -164,3 +164,160 @@ describe('TableEmptyState', () => {
     expect(alert.querySelector('[data-tone="critical"]')).not.toBeNull();
   });
 });
+
+describe('Table row breaks and accents', () => {
+  const rows = [
+    { id: 'a', name: 'Cadence Bio' },
+    { id: 'b', name: 'Lattice Genomics' },
+    { id: 'c', name: 'Meridian Sleep' },
+  ];
+
+  it('puts a full-width row after the row it is asked for', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowActions={() => <button type="button">More</button>}
+        rowBreakAfter={(_row, index) => (index === 1 ? 'Advancing 2 · Not advancing 1' : null)}
+      />,
+    );
+    const breakCell = screen.getByText('Advancing 2 · Not advancing 1');
+    expect(breakCell.tagName).toBe('TD');
+    expect(breakCell).toHaveAttribute('colspan', '2');
+    expect(breakCell).toHaveClass('border-t-[length:var(--stroke-strong)]');
+    const bodyRows = screen.getAllByRole('row').slice(1);
+    expect(bodyRows.map((row) => row.textContent)).toEqual([
+      'Cadence BioMore',
+      'Lattice GenomicsMore',
+      'Advancing 2 · Not advancing 1',
+      'Meridian SleepMore',
+    ]);
+  });
+
+  it('draws a break with a dashed edge when asked', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowBreakAfter={(_row, index) => (index === 0 ? 'Not advancing 2' : null)}
+        rowBreakStyle={() => 'dashed'}
+      />,
+    );
+    const breakCell = screen.getByText('Not advancing 2');
+    expect(breakCell).toHaveClass('[border-top-style:dashed]');
+    expect(breakCell).not.toHaveClass('border-t-[length:var(--stroke-strong)]');
+  });
+
+  it('heads each group of rows with its title and detail in its own row group', () => {
+    const grouped = [
+      { id: 'a', name: 'Cadence Bio', sector: 'Diagnostics' },
+      { id: 'b', name: 'Lattice Genomics', sector: 'Diagnostics' },
+      { id: 'c', name: 'Meridian Sleep', sector: 'Therapeutics' },
+    ];
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={grouped}
+        rowId={(row) => row.id}
+        rowActions={() => <button type="button">More</button>}
+        rowGroupBefore={(row, index) =>
+          index === 0 || grouped[index - 1].sector !== row.sector
+            ? { title: row.sector, detail: '1 of 1 advance, limit 1' }
+            : null
+        }
+      />,
+    );
+    const headers = screen.getAllByRole('rowheader');
+    expect(headers.map((header) => header.textContent)).toEqual([
+      'Diagnostics 1 of 1 advance, limit 1',
+      'Therapeutics 1 of 1 advance, limit 1',
+    ]);
+    expect(headers[0]).toHaveAttribute('scope', 'rowgroup');
+    expect(headers[0]).toHaveAttribute('colspan', '2');
+    expect(headers[0]).not.toHaveClass('border-t-[length:var(--hairline)]');
+    expect(headers[1]).toHaveClass('border-t-[length:var(--hairline)]');
+    expect(screen.getByText('Diagnostics')).toHaveClass('font-semibold');
+    expect(screen.getAllByText('1 of 1 advance, limit 1')[0]).toHaveClass(
+      'text-[var(--label-secondary)]',
+    );
+    const bodies = screen.getAllByRole('rowgroup').slice(1);
+    expect(bodies.map((body) => within(body).getAllByRole('row').length)).toEqual([3, 2]);
+    expect(screen.getByText('Cadence Bio')).toHaveClass('border-t-[length:var(--hairline)]');
+  });
+
+  it('keeps one row group when no row starts a group', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[{ key: 'name', header: 'Startup' }]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowGroupBefore={() => null}
+      />,
+    );
+    expect(screen.getAllByRole('rowgroup')).toHaveLength(2);
+    expect(screen.queryByRole('rowheader')).toBeNull();
+    expect(screen.getByText('Cadence Bio')).not.toHaveClass('border-t-[length:var(--hairline)]');
+  });
+
+  it('marks a row with an accent on its leading edge', () => {
+    render(
+      <Table
+        caption="Ranking"
+        columns={[
+          { key: 'name', header: 'Startup' },
+          { key: 'id', header: 'Id' },
+        ]}
+        rows={rows}
+        rowId={(row) => row.id}
+        rowAccent={(row) => (row.id === 'b' ? 'warning' : null)}
+      />,
+    );
+    expect(screen.getByText('Lattice Genomics')).toHaveClass(
+      'shadow-[inset_3px_0_0_var(--warning-solid)]',
+    );
+    expect(screen.getByText('Cadence Bio')).not.toHaveClass(
+      'shadow-[inset_3px_0_0_var(--warning-solid)]',
+    );
+  });
+});
+
+describe('Table row click', () => {
+  it('opens a row clicked anywhere but leaves its own controls alone', async () => {
+    const onRowClick = vi.fn();
+    const onOpen = vi.fn();
+    render(
+      <Table
+        caption="Coverage"
+        rows={[{ id: 'a', name: 'Therapeutics', reads: 18 }]}
+        rowId={(row) => row.id}
+        onRowClick={onRowClick}
+        columns={[
+          {
+            key: 'name',
+            header: 'Sub-industry',
+            cell: (row) => (
+              <button type="button" onClick={onOpen}>
+                {row.name}
+              </button>
+            ),
+          },
+          { key: 'reads', header: 'Reads', align: 'right' },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('cell', { name: '18' }));
+    expect(onRowClick).toHaveBeenCalledWith({ id: 'a', name: 'Therapeutics', reads: 18 }, 0);
+    expect(screen.getByRole('cell', { name: '18' }).closest('tr')).toHaveClass('cursor-pointer');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Therapeutics' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+});

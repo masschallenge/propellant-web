@@ -22,8 +22,10 @@
 
   --control-sm: 28px;
   --control-md: 32px;
+  --control-md-lg: 36px;
   --control-lg: 40px;
   --hit-target: 28px;
+  --target-minimum: 24px;
 
   --row-dense: 36px;
   --row: 44px;
@@ -33,7 +35,14 @@
   --toolbar-menu-max-width: min(320px, 60vw);
   --sidebar-width: 264px;
   --sidebar-rail-width: 56px;
-  --inspector-width: 360px;
+  --inspector-width: 480px;
+  --inspector-width-wide: 640px;
+  --sheet-offset-sm: 64px;
+  --sheet-offset-md: 160px;
+  --sheet-offset-md-lg: 170px;
+  --sheet-offset-lg: 180px;
+  --sheet-offset-xl: 200px;
+  --sheet-offset-2xl: 220px;
 
   --avatar-xs: 20px;
   --avatar-compact: 26px;
@@ -75,6 +84,7 @@
   :root {
     --control-sm: 36px;
     --control-md: 44px;
+    --control-md-lg: 48px;
     --control-lg: 50px;
     --hit-target: 44px;
     --row-dense: 44px;

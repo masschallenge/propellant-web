@@ -251,6 +251,10 @@ html [data-propellant] {
   --on-brand-surface: var(--gray-0);
   --brand-accent: var(--teal-400);
 
+  --inverse: var(--gray-0);
+  --inverse-fill: rgb(255 255 255 / 0.15);
+  --inverse-fill-hover: rgb(255 255 255 / 0.3);
+
   --scrim: rgb(11 15 17 / 0.4);
   --focus-color: var(--tint);
   --focus-color-critical: var(--critical);
@@ -307,10 +311,6 @@ html [data-propellant] {
 
   --icon-tile-closed-fg: var(--gray-600);
 
-  --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
-
-  --role-tag-mentor-label: var(--on-highlight);
-
   --avatar-gray-bg: color-mix(in srgb, var(--gray-75), var(--gray-100));
 
   --avatar-gray-fg: var(--gray-600);
@@ -332,6 +332,8 @@ html [data-propellant] {
   --avatar-teal-fg: var(--teal-900);
 
   --radio-card-compact-selected-bg: var(--mc-light-tint);
+
+  --field-ring-critical: var(--critical-solid);
 }
 
 [data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
@@ -388,6 +390,10 @@ html [data-propellant] {
   --brand-surface: var(--gray-900);
   --on-brand-surface: var(--gray-75);
   --brand-accent: var(--teal-400);
+
+  --inverse: var(--gray-0);
+  --inverse-fill: rgb(255 255 255 / 0.15);
+  --inverse-fill-hover: rgb(255 255 255 / 0.3);
 
   --scrim: rgb(0 0 0 / 0.6);
   --focus-color: var(--tint);
@@ -470,6 +476,10 @@ html:has([data-appearance='system']) [data-propellant]:not([data-theme='light'])
   --brand-surface: var(--gray-900);
   --on-brand-surface: var(--gray-75);
   --brand-accent: var(--teal-400);
+
+  --inverse: var(--gray-0);
+  --inverse-fill: rgb(255 255 255 / 0.15);
+  --inverse-fill-hover: rgb(255 255 255 / 0.3);
 
   --scrim: rgb(0 0 0 / 0.6);
   --focus-color: var(--tint);
@@ -774,8 +784,10 @@ html [data-propellant] {
 
   --control-sm: 28px;
   --control-md: 32px;
+  --control-md-lg: 36px;
   --control-lg: 40px;
   --hit-target: 28px;
+  --target-minimum: 24px;
 
   --row-dense: 36px;
   --row: 44px;
@@ -785,7 +797,14 @@ html [data-propellant] {
   --toolbar-menu-max-width: min(320px, 60vw);
   --sidebar-width: 264px;
   --sidebar-rail-width: 56px;
-  --inspector-width: 360px;
+  --inspector-width: 480px;
+  --inspector-width-wide: 640px;
+  --sheet-offset-sm: 64px;
+  --sheet-offset-md: 160px;
+  --sheet-offset-md-lg: 170px;
+  --sheet-offset-lg: 180px;
+  --sheet-offset-xl: 200px;
+  --sheet-offset-2xl: 220px;
 
   --avatar-xs: 20px;
   --avatar-compact: 26px;
@@ -827,6 +846,7 @@ html [data-propellant] {
   html [data-propellant] {
     --control-sm: 36px;
     --control-md: 44px;
+    --control-md-lg: 48px;
     --control-lg: 50px;
     --hit-target: 44px;
     --row-dense: 44px;
@@ -956,12 +976,42 @@ html:has([data-appearance='system']) [data-propellant]:not([data-theme='light'])
 }
 }
 
+/* The aliases repeat in each theme block on purpose: a nested theme must re-resolve them. */
 html [data-propellant] {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
+  --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
+  --role-tag-mentor-label: var(--on-highlight);
+}
+
+[data-theme='light'] [data-propellant], [data-propellant][data-theme='light'], html [data-propellant] [data-theme='light'] {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 28%, transparent);
   --role-tag-mentor-label: var(--on-highlight);
 }
 
 [data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 20%, transparent);
   --role-tag-mentor-label: var(--highlight);
 }
@@ -969,6 +1019,14 @@ html [data-propellant] {
 @media (prefers-color-scheme: dark) {
 
 html:has([data-appearance='system']) [data-propellant]:not([data-theme='light']) {
+  --role-tag-admin-fill: var(--critical-fill);
+  --role-tag-admin-label: var(--critical);
+  --role-tag-pm-fill: var(--tint-fill);
+  --role-tag-pm-label: var(--tint);
+  --role-tag-evaluator-fill: var(--warning-fill);
+  --role-tag-evaluator-label: var(--warning);
+  --role-tag-founder-fill: var(--success-fill);
+  --role-tag-founder-label: var(--success);
   --role-tag-mentor-fill: color-mix(in srgb, var(--yellow-400) 20%, transparent);
   --role-tag-mentor-label: var(--highlight);
 }
@@ -1026,6 +1084,24 @@ html [data-propellant] {
 
 html:has([data-appearance='system']) [data-propellant]:not([data-theme='light']) {
   --radio-card-compact-selected-bg: var(--tint-fill);
+}
+}
+
+html [data-propellant] {
+  --field-ring-critical: var(--critical-solid);
+  --code-cell-xs-sm-width: 44px;
+  --code-cell-xs-sm-height: 52px;
+  --code-cell-xs-sm-digit: 1.375rem;
+}
+
+[data-theme='dark'] [data-propellant], [data-propellant][data-theme='dark'], html [data-propellant] [data-theme='dark'] {
+  --field-ring-critical: var(--critical);
+}
+
+@media (prefers-color-scheme: dark) {
+
+html:has([data-appearance='system']) [data-propellant]:not([data-theme='light']) {
+  --field-ring-critical: var(--critical);
 }
 }
 
@@ -1089,6 +1165,9 @@ html [data-propellant] .propellant-field {
   background: var(--bg);
   box-shadow: var(--shadow-none);
 }
+html [data-propellant] .propellant-field[data-readonly='true'] {
+  background: var(--fill-tertiary);
+}
 html [data-propellant] .propellant-field-ring {
   pointer-events: none;
   position: absolute;
@@ -1103,11 +1182,12 @@ html [data-propellant] .propellant-field[data-open='true'] > .propellant-field-r
   box-shadow: inset 0 0 0 var(--stroke-strong) var(--focus-color);
 }
 html [data-propellant] .propellant-field[data-invalid='true'] > .propellant-field-ring {
-  box-shadow: inset 0 0 0 var(--hairline) var(--critical);
+  box-shadow: inset 0 0 0 var(--stroke-strong) var(--field-ring-critical);
 }
-html [data-propellant] .propellant-field[data-invalid='true']:focus-within > .propellant-field-ring,
-html [data-propellant] .propellant-field[data-invalid='true'][data-open='true'] > .propellant-field-ring {
-  box-shadow: inset 0 0 0 var(--stroke-strong) var(--focus-color-critical);
+html [data-propellant] .propellant-field[data-invalid='true']:focus-within,
+html [data-propellant] .propellant-field[data-invalid='true'][data-open='true'] {
+  outline: var(--focus-width) solid var(--focus-color-critical);
+  outline-offset: var(--focus-offset);
 }
 html [data-propellant] .propellant-field:focus-visible,
 html [data-propellant] .propellant-field:focus {
@@ -1135,5 +1215,5 @@ html [data-propellant] .propellant-scroll-hidden::-webkit-scrollbar {
   display: none;
 }
 html [data-propellant] {
-  --propellant-version: '2.5.0';
+  --propellant-version: '2.19.0';
 }

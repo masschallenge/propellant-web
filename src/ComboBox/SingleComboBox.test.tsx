@@ -554,3 +554,75 @@ describe('SingleComboBox long option labels', () => {
     expect(shortLabel).toHaveAttribute('title', 'Ana');
   });
 });
+
+describe('SingleComboBox clear button target', () => {
+  it('sizes the clear button box to the hit target without moving its glyph', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SingleComboBox label="Primary industry" options={options} value="a" onChange={onChange} />,
+    );
+    const clearButton = screen.getByRole('button', { name: 'Clear selection' });
+    expect(clearButton.className).toContain('w-[var(--hit-target)]');
+    expect(clearButton.className).toContain('h-[var(--hit-target)]');
+    expect(clearButton.className).toContain('-my-[calc((var(--hit-target)-var(--icon-md))/2)]');
+    expect(clearButton.className).not.toContain('before:');
+    await user.click(clearButton);
+    expect(onChange).toHaveBeenCalled();
+  });
+});
+
+describe('SingleComboBox panel width', () => {
+  const longOptions = [
+    { value: 'health-it', label: 'Healthcare IT and digital health' },
+    { value: 'devices', label: 'Medical devices' },
+  ];
+
+  it('matches the trigger width by default', async () => {
+    render(<SingleComboBox ariaLabel="Sub-industry" options={longOptions} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industry' }));
+    const panel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
+
+    expect(panel.style.width).not.toBe('max-content');
+    expect(panel.style.maxWidth).toBe('');
+  });
+
+  it('sizes the panel to its labels when panelWidth is content', async () => {
+    render(<SingleComboBox ariaLabel="Sub-industry" panelWidth="content" options={longOptions} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industry' }));
+    const panel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
+
+    expect(panel.style.width).toBe('max-content');
+    expect(panel.style.maxWidth).toBe('calc(100vw - 16px)');
+  });
+});
+
+describe('SingleComboBox md-lg size', () => {
+  it('draws the trigger at the 36px control height with callout text', () => {
+    render(<SingleComboBox label="Sector" options={options} size="md-lg" />);
+    expect(screen.getByRole('combobox', { name: 'Sector' })).toHaveClass(
+      'min-h-[var(--control-md-lg)]',
+      'px-3',
+      'text-callout',
+    );
+  });
+});
+
+describe('SingleComboBox aria-describedby', () => {
+  it('adds the app description ahead of its own hint', () => {
+    render(
+      <>
+        <p id="carried-note">From your Traction 2026 application</p>
+        <SingleComboBox
+          ariaLabel="Pathway"
+          hint="Pick one."
+          aria-describedby="carried-note"
+          options={options}
+        />
+      </>,
+    );
+    expect(screen.getByRole('combobox', { name: 'Pathway' })).toHaveAccessibleDescription(
+      'From your Traction 2026 application Pick one.',
+    );
+  });
+});

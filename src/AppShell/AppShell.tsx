@@ -1,6 +1,13 @@
 import * as React from 'react';
 import type { ReactNode } from 'react';
+import { IconButton } from '../IconButton/IconButton';
 import { useStoredBoolean } from '../internal/useStoredBoolean';
+import {
+  focusCycleWithLiveLayers,
+  isInLiveLayer,
+  tabbablesIn,
+  trappedTabTarget,
+} from '../internal/liveLayer';
 
 export type Appearance = 'system' | 'light' | 'dark';
 
@@ -17,6 +24,7 @@ export interface AppShellContextValue {
   isCollapsed: boolean;
   isRail: boolean;
   toggleCollapsed: () => void;
+  shellElement?: HTMLDivElement | null;
 }
 
 const AppShellContext = React.createContext<AppShellContextValue | null>(null);
@@ -24,14 +32,6 @@ const AppShellContext = React.createContext<AppShellContextValue | null>(null);
 export const useAppShell = () => React.useContext(AppShellContext);
 
 const WIDE_QUERY = '(min-width: 1024px)';
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const focusableIn = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => !element.closest('[hidden]'),
-  );
 
 const useIsWide = () => {
   const [isWide, setIsWide] = React.useState(true);
@@ -57,6 +57,8 @@ export interface AppShellProps {
   appearance?: Appearance;
   skipLinkLabel?: string;
   sidebarLabel?: string;
+  sidebarToggleLabel?: string;
+  showsSidebarToggle?: boolean;
   sidebarCollapse?: SidebarCollapseMode;
   sidebarStorageKey?: string;
   defaultSidebarCollapsed?: boolean;
@@ -74,6 +76,19 @@ const RESIZE_SETTLE_MS = 400;
 const RESIZING_COLUMN =
   'overflow-hidden transition-[width,background-color] duration-[var(--duration-resize)] ease-[var(--ease-in-out)]';
 
+const MenuGlyph = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.75"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+  </svg>
+);
+
 const RAIL_COLUMN =
   'w-[var(--sidebar-rail-width)] overflow-hidden bg-[var(--material-sidebar-opaque)] border-r border-solid border-[var(--separator)] [border-right-width:var(--hairline)]';
 
@@ -88,6 +103,8 @@ export const AppShell = ({
   appearance = 'system',
   skipLinkLabel = 'Skip to content',
   sidebarLabel = 'Navigation',
+  sidebarToggleLabel = 'Show sidebar',
+  showsSidebarToggle = true,
   sidebarCollapse = 'hide',
   sidebarStorageKey,
   defaultSidebarCollapsed = false,
@@ -102,6 +119,7 @@ export const AppShell = ({
   const [isResizing, setIsResizing] = React.useState(false);
   const sidebarId = React.useId();
   const overlayRef = React.useRef<HTMLDivElement>(null);
+  const [shellElement, setShellElement] = React.useState<HTMLDivElement | null>(null);
   const hasSidebar = Boolean(sidebar);
   const isCompact = !isWide;
   const isRail = hasSidebar && isWide && sidebarCollapse === 'rail' && isCollapsed;
@@ -120,26 +138,22 @@ export const AppShell = ({
     const overlay = overlayRef.current;
     if (!isOverlayOpen || !overlay) return;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const [firstFocusable] = focusableIn(overlay);
+    const [firstFocusable] = tabbablesIn(overlay);
     firstFocusable?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
+      const isFromLiveLayer = isInLiveLayer(event.target);
       if (event.key === 'Escape') {
-        setIsOverlayOpen(false);
+        if (!isFromLiveLayer) setIsOverlayOpen(false);
         return;
       }
-      if (event.key !== 'Tab') return;
-      const focusable = focusableIn(overlay);
+      if (event.key !== 'Tab' || (isFromLiveLayer && event.defaultPrevented)) return;
+      const focusable = tabbablesIn(overlay);
       if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const isInside = overlay.contains(document.activeElement);
-      if (event.shiftKey && (document.activeElement === first || !isInside)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !isInside)) {
-        event.preventDefault();
-        first.focus();
-      }
+      const cycle = focusCycleWithLiveLayers(focusable);
+      const target = trappedTabTarget(overlay, focusable, cycle, event.shiftKey);
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -164,6 +178,7 @@ export const AppShell = ({
       isCollapsed,
       isRail,
       toggleCollapsed,
+      shellElement,
     };
   }, [
     hasSidebar,
@@ -174,6 +189,7 @@ export const AppShell = ({
     sidebarId,
     sidebarCollapse,
     isRail,
+    shellElement,
   ]);
 
   const showsColumn = hasSidebar && isWide && (isRail || !isCollapsed);
@@ -186,6 +202,7 @@ export const AppShell = ({
   return (
     <AppShellContext.Provider value={contextValue}>
       <div
+        ref={setShellElement}
         data-appearance={appearance}
         className={joinClasses(
           'min-h-screen flex bg-[var(--bg-grouped)] text-[var(--label)] text-body',
@@ -240,6 +257,19 @@ export const AppShell = ({
         <div className="flex-1 min-w-0 flex flex-col">
           {banner}
           {toolbar}
+          {hasSidebar && isCompact && !toolbar && showsSidebarToggle ? (
+            <div className="flex items-center pt-3 px-[var(--page-margin)]">
+              <IconButton
+                variant="plain"
+                aria-label={sidebarToggleLabel}
+                aria-controls={sidebarId}
+                aria-expanded={isOverlayOpen}
+                onClick={contextValue.toggleSidebar}
+              >
+                <MenuGlyph />
+              </IconButton>
+            </div>
+          ) : null}
           <main
             id={mainId}
             tabIndex={-1}

@@ -105,3 +105,54 @@ describe('FileRow', () => {
     expect(onRemove).toHaveBeenCalled();
   });
 });
+
+describe('FileRow action', () => {
+  it('shows an action beside the file and can hide the upload status visually', () => {
+    render(
+      <FileRow
+        name="careloop-deck.pdf"
+        meta="3.1 MB"
+        showStatus={false}
+        action={<button type="button">Replace</button>}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Replace' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
+    expect(screen.getByText('3.1 MB')).toBeInTheDocument();
+  });
+});
+
+describe('FileRow tile badge', () => {
+  it('shows the file type on a solid tile in an outlined row', () => {
+    const { container } = render(
+      <FileRow
+        name="Traction update"
+        meta="nimbus-traction.pptx"
+        badge={{ text: 'PPT', tone: 'warning' }}
+        badgeStyle="tile"
+        showStatus={false}
+      />,
+    );
+    const tile = screen.getByText('PPT');
+    expect(tile.tagName).toBe('SPAN');
+    expect(tile).toHaveClass('bg-[var(--warning-solid)]');
+    expect(container.querySelector('svg text')).toBeNull();
+    expect(container.firstElementChild).toHaveClass('items-center');
+  });
+
+  it('keeps the page glyph by default', () => {
+    const { container } = render(
+      <FileRow name="deck.pdf" badge={{ text: 'PDF', tone: 'danger' }} showStatus={false} />,
+    );
+    expect(container.querySelector('svg text')).toHaveTextContent('PDF');
+  });
+});
+
+describe('FileRow tile badge tone', () => {
+  it('falls back to the brand tile when the badge has no tone', () => {
+    render(
+      <FileRow name="notes.doc" badge={{ text: 'DOC' }} badgeStyle="tile" showStatus={false} />,
+    );
+    expect(screen.getByText('DOC')).toHaveClass('bg-[var(--tint)]');
+  });
+});
