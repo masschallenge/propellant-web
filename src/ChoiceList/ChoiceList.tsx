@@ -14,18 +14,31 @@ export interface ChoiceListOption {
 
 export type ChoiceListSelection = string | string[];
 
-export interface ChoiceListProps {
+interface ChoiceListBaseProps {
   legend: ReactNode;
   options: ChoiceListOption[];
-  selectionMode?: 'single' | 'multiple';
-  value?: ChoiceListSelection;
-  defaultValue?: ChoiceListSelection;
-  onChange?: (value: ChoiceListSelection) => void;
   description?: ReactNode;
   error?: ReactNode;
   name?: string;
   className?: string;
 }
+
+interface ChoiceListSingleProps {
+  selectionMode?: 'single';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+}
+
+interface ChoiceListMultipleProps {
+  selectionMode: 'multiple';
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (value: string[]) => void;
+}
+
+export type ChoiceListProps = ChoiceListBaseProps &
+  (ChoiceListSingleProps | ChoiceListMultipleProps);
 
 const joinClasses = (...names: (string | false | null | undefined)[]) =>
   names.filter(Boolean).join(' ');
@@ -70,7 +83,7 @@ export const ChoiceList = ({
   const choose = (optionValue: string) => {
     const nextValue = isMultiple ? toggleValue(selectedValues, optionValue) : optionValue;
     if (value === undefined) setInternalValue(nextValue);
-    onChange?.(nextValue);
+    (onChange as ((next: ChoiceListSelection) => void) | undefined)?.(nextValue);
   };
 
   const rows = options.map((option) => {

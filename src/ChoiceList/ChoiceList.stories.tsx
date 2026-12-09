@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { ChoiceList } from './ChoiceList';
+import type { ChoiceListProps } from './ChoiceList';
 import { appearance, content, hide, state } from '../../.storybook/controls';
 
 const SESSION_OPTIONS = [
@@ -49,7 +50,7 @@ const meta = {
   ],
 } satisfies Meta<typeof ChoiceList>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<ChoiceListProps>;
 
 export const Playground: Story = {
   args: { defaultValue: 'morning' },
