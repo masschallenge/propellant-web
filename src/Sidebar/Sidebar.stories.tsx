@@ -115,6 +115,33 @@ export const MediumItems: Story = {
   ),
 };
 
+export const IconTones: Story = {
+  render: () => (
+    <div className="flex gap-6">
+      {(['tint', 'label'] as const).map((iconTone) => (
+        <div
+          key={iconTone}
+          className="w-[var(--sidebar-width)] h-[240px] bg-[var(--material-sidebar-opaque)]"
+        >
+          <Sidebar label={`Icons in ${iconTone}`}>
+            <SidebarSection title={`iconTone ${iconTone}`}>
+              <SidebarItem href="#home" icon={icons.star} iconTone={iconTone} current>
+                Home
+              </SidebarItem>
+              <SidebarItem href="#network" icon={icons.person} iconTone={iconTone}>
+                Network
+              </SidebarItem>
+              <SidebarItem href="#directory" icon={icons.search} iconTone={iconTone}>
+                Directory
+              </SidebarItem>
+            </SidebarSection>
+          </Sidebar>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Interaction: Story = {
   tags: ['interaction', '!autodocs'],
   render: () => <Demo />,
