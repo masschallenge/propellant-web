@@ -1290,3 +1290,37 @@ describe('Sidebar', () => {
     });
   });
 });
+
+describe('Sidebar icon tone', () => {
+  const renderIcon = (iconTone?: 'tint' | 'label', current = false) => {
+    render(
+      <Sidebar>
+        <SidebarSection>
+          <SidebarItem
+            href="/home"
+            icon={<svg data-testid="icon" />}
+            iconTone={iconTone}
+            current={current}
+          >
+            Home
+          </SidebarItem>
+        </SidebarSection>
+      </Sidebar>,
+    );
+    return screen.getByTestId('icon').parentElement;
+  };
+
+  it('draws the icon in the tint by default', () => {
+    expect(renderIcon()).toHaveClass('text-[var(--tint)]');
+  });
+
+  it('draws an inactive icon in the label color', () => {
+    const icon = renderIcon('label');
+    expect(icon).toHaveClass('text-[var(--label)]');
+    expect(icon).not.toHaveClass('text-[var(--tint)]');
+  });
+
+  it('keeps the tint on the current item', () => {
+    expect(renderIcon('label', true)).toHaveClass('text-[var(--tint)]');
+  });
+});
