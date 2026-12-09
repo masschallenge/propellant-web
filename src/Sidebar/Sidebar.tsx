@@ -155,6 +155,8 @@ export const SidebarSection = ({ title, children, className }: SidebarSectionPro
 
 export type SidebarItemSize = 'sm' | 'md';
 
+export type SidebarItemIconTone = 'tint' | 'label';
+
 const ITEM_SIZES: Record<SidebarItemSize, string> = {
   sm: 'min-h-[var(--control-sm)]',
   md: 'min-h-[var(--control-md)]',
@@ -189,6 +191,7 @@ export interface SidebarItemProps {
   count?: number | string;
   accessory?: ReactNode;
   size?: SidebarItemSize;
+  iconTone?: SidebarItemIconTone;
   subitems?: ReactNode;
   navigates?: boolean;
   collapsible?: boolean;
@@ -449,12 +452,21 @@ const SidebarChevron = ({ isExpanded }: { isExpanded: boolean }) => (
   </svg>
 );
 
+const ICON_TONES: Record<SidebarItemIconTone, string> = {
+  tint: 'text-[var(--tint)]',
+  label: 'text-[var(--label)]',
+};
+
+const iconToneFor = (iconTone: SidebarItemIconTone, isHighlighted: boolean) =>
+  ICON_TONES[isHighlighted ? 'tint' : iconTone];
+
 const leadingVisual = (
   icon: ReactNode,
   marker: SidebarItemMarker | undefined,
   media: SidebarItemMedia | undefined,
   iconSize: string,
   isRail: boolean,
+  iconColor: string,
 ) => {
   if (media) return <SidebarMedia media={media} isRail={isRail} />;
   if (marker) return <SidebarMarker marker={marker} />;
@@ -462,7 +474,8 @@ const leadingVisual = (
   return (
     <span
       className={joinClasses(
-        'flex-none inline-flex text-[var(--tint)] [&>svg]:w-full [&>svg]:h-full [&>svg]:[stroke-width:var(--icon-stroke)]',
+        'flex-none inline-flex [&>svg]:w-full [&>svg]:h-full [&>svg]:[stroke-width:var(--icon-stroke)]',
+        iconColor,
         iconSize,
       )}
       aria-hidden="true"
@@ -548,6 +561,7 @@ export const SidebarItem = ({
   count,
   accessory,
   size,
+  iconTone = 'tint',
   subitems,
   navigates = false,
   collapsible = true,
@@ -588,6 +602,7 @@ export const SidebarItem = ({
     isProgramRow,
     shell?.collapseMode === 'rail',
   );
+  const isHighlighted = current || (isRail && inTrail);
   const tagText = roleTagText(accessory);
   const toggleExpanded = () => {
     if (expanded === undefined) setChosenExpanded(!isExpanded);
@@ -611,7 +626,7 @@ export const SidebarItem = ({
   const classes = joinClasses(
     'relative flex items-center rounded-[var(--corner-md)] border-0 text-left no-underline',
     rowLayout(rowKind, rowIndentFor(indent, isProgramRow), size, isRail),
-    rowColor(rowKind, current || (isRail && inTrail), !isStatic),
+    rowColor(rowKind, isHighlighted, !isStatic),
     !isStatic && INTERACTIVE_ROW,
     isLinkedParent && 'pr-9!',
     className,
@@ -647,7 +662,14 @@ export const SidebarItem = ({
   );
   const content = (
     <>
-      {leadingVisual(icon, marker, media, iconSizeFor(rowKind, isRail), isRail)}
+      {leadingVisual(
+        icon,
+        marker,
+        media,
+        iconSizeFor(rowKind, isRail),
+        isRail,
+        iconToneFor(iconTone, isHighlighted),
+      )}
       {isRail ? (
         <RailLabel marker={marker} count={count}>
           {children}
