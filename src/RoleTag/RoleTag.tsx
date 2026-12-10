@@ -2,16 +2,7 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 
 export type RoleTagTone =
-  | 'admin'
-  | 'pm'
-  | 'evaluator'
-  | 'judge'
-  | 'founder'
-  | 'startup'
-  | 'mentor'
-  | 'green'
-  | 'gray'
-  | 'neutral';
+  'admin' | 'pm' | 'evaluator' | 'judge' | 'founder' | 'startup' | 'mentor' | 'neutral';
 
 export interface RoleTagProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'children'> {
   tone?: RoleTagTone;
@@ -32,8 +23,6 @@ const TONES: Record<RoleTagTone, string> = {
   founder: FOUNDER_TONE,
   startup: FOUNDER_TONE,
   mentor: 'bg-[var(--role-tag-mentor-fill)] text-[var(--role-tag-mentor-label)]',
-  green: 'bg-[var(--role-tag-green-fill)] text-[var(--role-tag-green-label)]',
-  gray: 'bg-[var(--role-tag-gray-fill)] text-[var(--role-tag-gray-label)]',
   neutral: 'bg-[var(--fill-secondary)] text-[var(--label-secondary)]',
 };
 
