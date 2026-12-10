@@ -6,6 +6,8 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+## 2.19.1 (2026-12-10)
+
 ### Fixed
 
 - `SegmentedControl`: `value={null}` now shows nothing chosen. Before, a missing value fell back to
