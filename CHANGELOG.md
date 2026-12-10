@@ -6,6 +6,8 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+## 2.20.0 (2026-12-10)
+
 ### Changed
 
 - The `evaluator` and `admin` role tags have their design colors. The Evaluator tag is a light

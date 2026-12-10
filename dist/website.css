@@ -831,7 +831,7 @@
   --field-ring-critical: var(--critical);
 }
 :root {
-  --propellant-version: '2.19.1';
+  --propellant-version: '2.20.0';
 }
 
 .propellant-text {

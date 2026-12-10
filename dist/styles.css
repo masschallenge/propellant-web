@@ -941,5 +941,5 @@ select:autofill {
   display: none;
 }
 :root {
-  --propellant-version: '2.19.1';
+  --propellant-version: '2.20.0';
 }
