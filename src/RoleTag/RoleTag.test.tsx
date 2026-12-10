@@ -53,6 +53,15 @@ describe('RoleTag', () => {
     expect(screen.getByText('Mentor')).toHaveClass('text-[var(--role-tag-mentor-label)]');
   });
 
+  it.each([
+    ['evaluator', 'text-[var(--role-tag-evaluator-label)]'],
+    ['judge', 'text-[var(--role-tag-evaluator-label)]'],
+    ['admin', 'text-[var(--role-tag-admin-label)]'],
+  ] as [RoleTagTone, string][])('sets the %s label from the role tag tokens', (tone, label) => {
+    render(<RoleTag tone={tone}>Role</RoleTag>);
+    expect(screen.getByText('Role')).toHaveClass(label);
+  });
+
   it('is neutral unless a role is named', () => {
     render(<RoleTag>Mentor</RoleTag>);
     expect(screen.getByText('Mentor')).toHaveAttribute('data-tone', 'neutral');

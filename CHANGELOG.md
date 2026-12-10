@@ -6,6 +6,29 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+### Changed
+
+- The `evaluator` and `admin` role tags have their design colors. The Evaluator tag is a light
+  Green fill, `--green-100`, with Gray 800 text. The Admin tag is a light Gray fill, `--gray-100`,
+  with Gray 800 text. In dark mode Evaluator is a Green 500 tint at 24% with Green 300 text and
+  Admin is the secondary fill with the secondary label. Both come through the existing
+  `--role-tag-evaluator-fill`, `--role-tag-evaluator-label`, `--role-tag-admin-fill` and
+  `--role-tag-admin-label` tokens, and the `judge` alias follows `evaluator`. `--green-100`
+  (`#e5f5cf`) is a new palette color. The other tones and tokens are unchanged.
+
+### Upgrade notes
+
+- No code change is needed; this is a visual change only. The Evaluator and Judge tags were the
+  warning amber and the Admin tag was the critical red, and they are now green and gray. Expect
+  visual baselines of these tags to change.
+
+### Added
+
+- `SidebarItem` takes `iconTone`, `tint` by default or `label`. `label` draws the icon in the label
+  color, `--label`, for products whose navigation icons are dark. A current item, and an item in
+  the trail in the rail, keep the tint. Omit it and nothing changes. The `SidebarItemIconTone` type
+  is exported.
+
 ## 2.19.1 (2026-12-10)
 
 ### Fixed

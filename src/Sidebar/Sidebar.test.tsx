@@ -1290,3 +1290,80 @@ describe('Sidebar', () => {
     });
   });
 });
+
+describe('Sidebar icon tone', () => {
+  const renderIcon = (iconTone?: 'tint' | 'label', current = false) => {
+    render(
+      <Sidebar>
+        <SidebarSection>
+          <SidebarItem
+            href="/home"
+            icon={<svg data-testid="icon" />}
+            iconTone={iconTone}
+            current={current}
+          >
+            Home
+          </SidebarItem>
+        </SidebarSection>
+      </Sidebar>,
+    );
+    return screen.getByTestId('icon').parentElement;
+  };
+
+  it('draws the icon in the tint by default', () => {
+    expect(renderIcon()).toHaveClass('text-[var(--tint)]');
+  });
+
+  it('draws an inactive icon in the label color', () => {
+    const icon = renderIcon('label');
+    expect(icon).toHaveClass('text-[var(--label)]');
+    expect(icon).not.toHaveClass('text-[var(--tint)]');
+  });
+
+  it('keeps the tint on the current item', () => {
+    expect(renderIcon('label', true)).toHaveClass('text-[var(--tint)]');
+  });
+
+  describe('in the rail', () => {
+    const renderRailIcon = (isInTrail: boolean) => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      render(
+        <AppShell
+          sidebarCollapse="rail"
+          defaultSidebarCollapsed
+          sidebar={
+            <Sidebar>
+              <SidebarSection>
+                <SidebarItem
+                  href="/home"
+                  icon={<svg data-testid="icon" />}
+                  iconTone="label"
+                  inTrail={isInTrail}
+                >
+                  Home
+                </SidebarItem>
+              </SidebarSection>
+            </Sidebar>
+          }
+        >
+          <p>Page</p>
+        </AppShell>,
+      );
+      return screen.getByTestId('icon').parentElement;
+    };
+
+    it('keeps the tint on an item in the trail', () => {
+      const icon = renderRailIcon(true);
+      expect(icon).toHaveClass('text-[var(--tint)]');
+      expect(icon).not.toHaveClass('text-[var(--label)]');
+    });
+
+    it('draws the label color on an item outside the trail', () => {
+      expect(renderRailIcon(false)).toHaveClass('text-[var(--label)]');
+    });
+  });
+});
