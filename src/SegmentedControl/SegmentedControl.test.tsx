@@ -52,6 +52,27 @@ describe('SegmentedControl as a radio group', () => {
     expect(screen.getByRole('radio', { name: 'Day' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('checks nothing and keeps the first enabled segment reachable when the value is null', async () => {
+    const onChange = vi.fn();
+    render(
+      <SegmentedControl
+        items={[{ id: 'hour', label: 'Hour', disabled: true }, ...ITEMS]}
+        value={null}
+        aria-label="Range"
+        onChange={onChange}
+      />,
+    );
+    const radios = screen.getAllByRole('radio');
+    radios.forEach((radio) => expect(radio).toHaveAttribute('aria-checked', 'false'));
+    expect(screen.getByRole('radio', { name: 'Day' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('radio', { name: 'Hour' })).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab();
+    expect(screen.getByRole('radio', { name: 'Day' })).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenCalledWith('week');
+  });
+
   it('shows a neutral count and a critical badge', () => {
     render(
       <SegmentedControl

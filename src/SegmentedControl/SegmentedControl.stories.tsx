@@ -105,3 +105,23 @@ export const Keyboard: Story = {
     await expect(canvas.getByRole('radio', { name: 'Close' })).toHaveFocus();
   },
 };
+
+export const NothingChosen: Story = {
+  tags: ['interaction'],
+  args: {
+    value: null,
+    'aria-label': 'Online reviews',
+    items: [
+      { id: '10', label: '10' },
+      { id: '20', label: '20' },
+      { id: '30', label: '30' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const radio of canvas.getAllByRole('radio')) {
+      await expect(radio).toHaveAttribute('aria-checked', 'false');
+    }
+    await expect(canvas.getByRole('radio', { name: '10' })).toHaveAttribute('tabindex', '0');
+  },
+};

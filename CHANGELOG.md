@@ -29,6 +29,15 @@ property and from `@masschallenge/propellant-web/version`.
   the trail in the rail, keep the tint. Omit it and nothing changes. The `SidebarItemIconTone` type
   is exported.
 
+## 2.19.1 (2026-12-10)
+
+### Fixed
+
+- `SegmentedControl`: `value={null}` now shows nothing chosen. Before, a missing value fell back to
+  the first segment, so a form question nobody had answered looked answered. With `null` no thumb
+  is drawn, every segment reads as unchecked, and the first enabled segment keeps the tab stop so
+  keyboard users can still reach the group. Leaving `value` out still selects the first segment.
+
 ## 2.19.0 (2026-12-09)
 
 ### Added
