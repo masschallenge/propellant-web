@@ -7,7 +7,7 @@ export type SegmentedControlSize = 'sm' | 'md';
 
 export interface SegmentedControlProps {
   items: TabItem[];
-  value?: string;
+  value?: string | null;
   defaultValue?: string;
   onChange?: (id: string) => void;
   size?: SegmentedControlSize;

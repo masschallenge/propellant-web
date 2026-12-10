@@ -16,7 +16,7 @@ export type TabListMode = 'tabs' | 'radio';
 export interface TabListOptions {
   mode?: TabListMode;
   items: TabItem[];
-  value?: string;
+  value?: string | null;
   defaultValue?: string;
   onChange?: (id: string) => void;
   vertical?: boolean;
@@ -47,7 +47,8 @@ export const useTabList = ({
   const currentId = value === undefined ? internalValue : value;
   const currentRef = React.useRef(currentId);
   currentRef.current = currentId;
-  const rovingId = focusedId || currentId;
+  const enabledIds = items.filter((item) => !item.disabled).map((item) => item.id);
+  const rovingId = focusedId || currentId || enabledIds[0];
 
   const select = (nextId: string) => {
     if (value === undefined) setInternalValue(nextId);
@@ -95,8 +96,6 @@ export const useTabList = ({
     observer.observe(scroller);
     return () => observer.disconnect();
   }, [currentId, vertical, items.length, reveal, updateEdges]);
-
-  const enabledIds = items.filter((item) => !item.disabled).map((item) => item.id);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     const previousKeys = vertical ? ['ArrowUp', 'ArrowLeft'] : ['ArrowLeft'];
