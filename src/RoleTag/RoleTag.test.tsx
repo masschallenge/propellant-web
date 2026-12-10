@@ -17,8 +17,6 @@ const FILLS: [RoleTagTone, string][] = [
   ['founder', 'bg-[var(--role-tag-founder-fill)]'],
   ['startup', 'bg-[var(--role-tag-founder-fill)]'],
   ['mentor', 'bg-[var(--role-tag-mentor-fill)]'],
-  ['green', 'bg-[var(--role-tag-green-fill)]'],
-  ['gray', 'bg-[var(--role-tag-gray-fill)]'],
   ['neutral', 'bg-[var(--fill-secondary)]'],
 ];
 
@@ -56,9 +54,10 @@ describe('RoleTag', () => {
   });
 
   it.each([
-    ['green', 'text-[var(--role-tag-green-label)]'],
-    ['gray', 'text-[var(--role-tag-gray-label)]'],
-  ] as [RoleTagTone, string][])('sets the %s label from its own tokens', (tone, label) => {
+    ['evaluator', 'text-[var(--role-tag-evaluator-label)]'],
+    ['judge', 'text-[var(--role-tag-evaluator-label)]'],
+    ['admin', 'text-[var(--role-tag-admin-label)]'],
+  ] as [RoleTagTone, string][])('sets the %s label from the role tag tokens', (tone, label) => {
     render(<RoleTag tone={tone}>Role</RoleTag>);
     expect(screen.getByText('Role')).toHaveClass(label);
   });
