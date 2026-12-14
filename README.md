@@ -32,7 +32,7 @@ Google.
 ## Install
 
 ```bash
-npm install github:masschallenge/propellant-web#v2.20.1
+npm install github:masschallenge/propellant-web#v2.20.2
 ```
 
 ```css
