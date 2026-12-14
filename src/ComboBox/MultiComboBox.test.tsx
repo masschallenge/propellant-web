@@ -348,11 +348,14 @@ describe('MultiComboBox panel width', () => {
     { value: 'devices', label: 'Medical devices' },
   ];
 
-  it('sizes the panel to its labels only when panelWidth is content', async () => {
+  it('caps the default panel at 22.5rem and lets content mode reach the viewport', async () => {
     const { unmount } = render(<MultiComboBox label="Sub-industries" options={longOptions} />);
     await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industries' }));
     const defaultPanel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
-    expect(defaultPanel.style.width).not.toBe('max-content');
+    expect(defaultPanel.style.width).toBe('max-content');
+    expect(defaultPanel.style.minWidth).toContain('16.25rem');
+    expect(defaultPanel.style.maxWidth).toContain('22.5rem');
+    expect(screen.getByText('Healthcare IT and digital health')).not.toHaveClass('truncate');
     unmount();
 
     render(<MultiComboBox label="Sub-industries" panelWidth="content" options={longOptions} />);

@@ -6,7 +6,9 @@ import {
   AnchoredSearchField,
   FieldChevron,
   anchoredOptionClasses,
+  anchoredMenuWidthStyle,
   anchoredPanelStyle,
+  ANCHORED_WIDE_MENU_MIN_WIDTH,
   type AnchoredPanelWidth,
   useAnchoredPosition,
 } from '../internal/anchoredLayer';
@@ -287,7 +289,10 @@ export const MultiComboBox = ({
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </span>
-        <span aria-hidden={option.marker ? true : undefined} className="min-w-0 truncate">
+        <span
+          aria-hidden={option.marker ? true : undefined}
+          className="min-w-0 break-words whitespace-normal"
+        >
           {option.label}
         </span>
         {option.marker ? (
@@ -439,11 +444,15 @@ export const MultiComboBox = ({
           <AnchoredLayer isPrivate={isPrivate}>
             <div
               ref={panelRef}
-              style={anchoredPanelStyle(position, {
-                matchWidth: true,
-                fitsContent: panelWidth === 'content',
-                capsHeight: false,
-              })}
+              style={{
+                ...anchoredPanelStyle(position, {
+                  fitsContent: panelWidth === 'content',
+                  capsHeight: false,
+                }),
+                ...(panelWidth === 'trigger'
+                  ? anchoredMenuWidthStyle(position, ANCHORED_WIDE_MENU_MIN_WIDTH)
+                  : {}),
+              }}
               className={joinClasses(
                 ANCHORED_SURFACE_CLASSES,
                 'min-w-[16.25rem] overflow-hidden text-callout',

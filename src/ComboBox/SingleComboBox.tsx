@@ -9,6 +9,7 @@ import {
   OptionCheckmark,
   type AnchoredPanelWidth,
   anchoredOptionClasses,
+  anchoredMenuWidthStyle,
   anchoredPanelStyle,
   useAnchoredPosition,
 } from '../internal/anchoredLayer';
@@ -287,7 +288,10 @@ export const SingleComboBox = ({
     const dimmed = option.disabled && 'opacity-[var(--opacity-disabled)]';
     const lines = detailLines(option.detail);
     const optionLabel = (
-      <span title={option.label} className={joinClasses('min-w-0 truncate', dimmed)}>
+      <span
+        title={option.label}
+        className={joinClasses('min-w-0 break-words whitespace-normal', dimmed)}
+      >
         {option.label}
       </span>
     );
@@ -480,11 +484,13 @@ export const SingleComboBox = ({
           <AnchoredLayer host={layerHost} isPrivate={isPrivate}>
             <div
               ref={panelRef}
-              style={anchoredPanelStyle(position, {
-                matchWidth: true,
-                fitsContent: panelWidth === 'content',
-                capsHeight: false,
-              })}
+              style={{
+                ...anchoredPanelStyle(position, {
+                  fitsContent: panelWidth === 'content',
+                  capsHeight: false,
+                }),
+                ...(panelWidth === 'trigger' ? anchoredMenuWidthStyle(position) : {}),
+              }}
               className={joinClasses(ANCHORED_SURFACE_CLASSES, 'overflow-hidden text-callout')}
             >
               <div className="px-1.5 pt-1.5 pb-1">

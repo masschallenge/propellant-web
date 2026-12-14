@@ -525,7 +525,7 @@ describe('SingleComboBox layer host', () => {
 });
 
 describe('SingleComboBox long option labels', () => {
-  it('truncates each option label and keeps the full name as its title', async () => {
+  it('wraps each option label in full and keeps the full name as its title', async () => {
     const longName = 'Bartholomew Alexander Fitzgerald-Montgomery the Third';
     render(
       <div data-propellant>
@@ -546,7 +546,8 @@ describe('SingleComboBox long option labels', () => {
       (element) => element.textContent === longName,
     );
     expect(longLabel).toHaveAttribute('title', longName);
-    expect(longLabel).toHaveClass('truncate', 'min-w-0');
+    expect(longLabel).toHaveClass('break-words', 'whitespace-normal', 'min-w-0');
+    expect(longLabel).not.toHaveClass('truncate');
     expect(screen.getByText('On 2 panels')).toHaveClass('shrink-0');
     const shortLabel = Array.from(listbox.querySelectorAll('span')).find(
       (element) => element.textContent === 'Ana',
@@ -578,13 +579,14 @@ describe('SingleComboBox panel width', () => {
     { value: 'devices', label: 'Medical devices' },
   ];
 
-  it('matches the trigger width by default', async () => {
+  it('grows from the trigger and 15rem to its labels, up to 22.5rem, by default', async () => {
     render(<SingleComboBox ariaLabel="Sub-industry" options={longOptions} />);
     await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industry' }));
     const panel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
 
-    expect(panel.style.width).not.toBe('max-content');
-    expect(panel.style.maxWidth).toBe('');
+    expect(panel.style.width).toBe('max-content');
+    expect(panel.style.minWidth).toContain('15rem');
+    expect(panel.style.maxWidth).toContain('22.5rem');
   });
 
   it('sizes the panel to its labels when panelWidth is content', async () => {
