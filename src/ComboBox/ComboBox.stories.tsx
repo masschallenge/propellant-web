@@ -140,3 +140,30 @@ export const ContentWidthPanel: Story = {
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
   },
 };
+
+export const LongLabels: Story = {
+  args: {
+    label: undefined,
+    ariaLabel: 'Country code',
+    placeholder: 'Code',
+    size: 'sm',
+    className: 'w-28',
+    options: [
+      { value: 'af', label: 'Afghanistan', sub: '+93' },
+      { value: 'cd', label: 'Congo, The Democratic Republic of the', sub: '+243' },
+      { value: 'us', label: 'United States', sub: '+1' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('combobox');
+    await userEvent.click(trigger);
+    const listbox = await within(document.body).findByRole('listbox');
+    const panel = listbox.parentElement as HTMLElement;
+    await waitFor(() => expect(panel.style.visibility).toBe('visible'));
+    await expect(panel.getBoundingClientRect().width).toBeGreaterThan(
+      trigger.getBoundingClientRect().width,
+    );
+    const label = within(listbox).getByText('Congo, The Democratic Republic of the');
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+  },
+};
