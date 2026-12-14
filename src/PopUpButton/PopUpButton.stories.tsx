@@ -114,7 +114,8 @@ export const Tags: Story = {
 export const LongLabels: Story = {
   args: {
     label: 'Organization',
-    value: 'bcbs',
+    value: 'short',
+    className: 'w-48',
     options: [
       { value: 'bcbs', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
       { value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' },
@@ -130,6 +131,7 @@ export const LongLabelTags: Story = {
   args: {
     label: 'Focus areas',
     tagValues: [],
+    className: 'w-48',
     options: [
       { value: 'bcbs', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
       { value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' },
