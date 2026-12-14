@@ -25,6 +25,19 @@ const MIN_ROOM_BELOW = 220;
 const FALLBACK_PANEL_HEIGHT = 280;
 const MIN_AVAILABLE_HEIGHT = 160;
 
+export const ANCHORED_MENU_MIN_WIDTH = '15rem';
+export const ANCHORED_WIDE_MENU_MIN_WIDTH = '16.25rem';
+const ANCHORED_MENU_MAX_WIDTH = `min(22.5rem, ${ANCHORED_VIEWPORT_MAX_WIDTH})`;
+
+export const anchoredMenuWidthStyle = (
+  position: AnchoredPosition | null,
+  minimumWidth: string = ANCHORED_MENU_MIN_WIDTH,
+): React.CSSProperties => ({
+  width: 'max-content',
+  maxWidth: ANCHORED_MENU_MAX_WIDTH,
+  ...(position ? { minWidth: `max(${position.width}px, ${minimumWidth})` } : {}),
+});
+
 export const placeBelowOrAbove = (
   anchorRect: { left: number; top: number; bottom: number; width: number },
   panelSize: { width: number; height: number },

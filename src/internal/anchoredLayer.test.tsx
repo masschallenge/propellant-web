@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { anchoredPanelStyle, placeBelowOrAbove, useAnchoredPosition } from './anchoredLayer';
+import {
+  anchoredMenuWidthStyle,
+  anchoredPanelStyle,
+  placeBelowOrAbove,
+  useAnchoredPosition,
+} from './anchoredLayer';
 
 const VIEWPORT = { width: 1000, height: 800 };
 
@@ -202,5 +207,21 @@ describe('anchoredPanelStyle', () => {
       minWidth: 180,
       maxWidth: 'calc(100vw - 16px)',
     });
+  });
+});
+
+describe('anchoredMenuWidthStyle', () => {
+  it('grows from the larger of the trigger and the minimum up to the capped width', () => {
+    const position = { left: 0, top: 0, width: 120, available: 400 };
+    expect(anchoredMenuWidthStyle(position)).toEqual({
+      width: 'max-content',
+      maxWidth: 'min(22.5rem, calc(100vw - 16px))',
+      minWidth: 'max(120px, 15rem)',
+    });
+    expect(anchoredMenuWidthStyle(position, '16.25rem').minWidth).toBe('max(120px, 16.25rem)');
+  });
+
+  it('leaves the minimum out until the trigger is measured', () => {
+    expect(anchoredMenuWidthStyle(null)).not.toHaveProperty('minWidth');
   });
 });

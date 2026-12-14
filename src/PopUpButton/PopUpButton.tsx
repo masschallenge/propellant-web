@@ -6,7 +6,9 @@ import {
   FieldChevron,
   OptionCheckmark,
   anchoredOptionClasses,
-  ANCHORED_VIEWPORT_MAX_WIDTH,
+  ANCHORED_MENU_MIN_WIDTH,
+  ANCHORED_WIDE_MENU_MIN_WIDTH,
+  anchoredMenuWidthStyle,
   anchoredPanelStyle,
   useAnchoredPosition,
 } from '../internal/anchoredLayer';
@@ -70,10 +72,6 @@ const TRIGGER_SIZES: Record<PopUpButtonSize, string> = {
 };
 
 const MENU_MAX_HEIGHT = 280;
-const MENU_MIN_WIDTH = '15rem';
-const DESCRIBED_MENU_MIN_WIDTH = '16.25rem';
-const MENU_MAX_WIDTH = '22.5rem';
-const MENU_VIEWPORT_MAX_WIDTH = `min(${MENU_MAX_WIDTH}, ${ANCHORED_VIEWPORT_MAX_WIDTH})`;
 const TYPEAHEAD_RESET_MS = 600;
 
 const LEADING_ICON_CLASSES =
@@ -413,9 +411,8 @@ export const PopUpButton = ({
                 role="listbox"
                 aria-labelledby={label ? undefined : fieldId}
                 style={{
-                  ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
-                  maxWidth: MENU_VIEWPORT_MAX_WIDTH,
-                  ...(position ? { minWidth: `max(${position.width}px, ${MENU_MIN_WIDTH})` } : {}),
+                  ...anchoredPanelStyle(position, { capsHeight: false }),
+                  ...anchoredMenuWidthStyle(position),
                   maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
                 }}
                 className={listClasses}
@@ -495,13 +492,11 @@ export const PopUpButton = ({
               role="listbox"
               aria-labelledby={fieldId}
               style={{
-                ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
-                maxWidth: MENU_VIEWPORT_MAX_WIDTH,
-                ...(position
-                  ? {
-                      minWidth: `max(${position.width}px, ${isWideMenu ? DESCRIBED_MENU_MIN_WIDTH : MENU_MIN_WIDTH})`,
-                    }
-                  : {}),
+                ...anchoredPanelStyle(position, { capsHeight: false }),
+                ...anchoredMenuWidthStyle(
+                  position,
+                  isWideMenu ? ANCHORED_WIDE_MENU_MIN_WIDTH : ANCHORED_MENU_MIN_WIDTH,
+                ),
                 maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
               }}
               className={listClasses}
