@@ -226,7 +226,9 @@ describe('ListRow', () => {
     expect(value.className).toContain(type);
     expect(value.className).toContain(color);
     expect(value.className).toContain('tabular-nums');
-    expect(value.className).toContain('truncate');
+    expect(value.className).not.toContain('truncate');
+    expect(value.className).toContain('max-w-[50%]');
+    expect(value.className).toContain('break-words');
   });
 
   it('keeps the body tertiary value when no value style is given', () => {

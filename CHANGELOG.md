@@ -6,6 +6,22 @@ property and from `@masschallenge/propellant-web/version`.
 
 ## Unreleased
 
+### Changed
+
+- `PopUpButton` menus, single and tag, size to their content: at least 15rem and never narrower
+  than the trigger, as wide as the widest option up to 22.5rem (and never wider than the
+  viewport), and option labels wrap instead of being cut with an ellipsis. Menus near the
+  viewport edge still stay on screen. The described and `xs` menus keep their 16.25rem minimum.
+- `ListRow` `value` is no longer cut with an ellipsis. It shows in full, right aligned, and wraps
+  once it is longer than half the row.
+- `PopUpButton` option descriptions wrap long unbroken text instead of scrolling the menu.
+
+### Upgrade notes
+
+- Expect visual baselines of `PopUpButton` menus and rows with a `value` to change.
+- The `PopUpButton` trigger shows its full selected label when it has room. Remove any fixed or
+  narrow width an app sets on the trigger, or a long label is still cut in the trigger.
+
 ## 2.20.0 (2026-12-10)
 
 ### Changed

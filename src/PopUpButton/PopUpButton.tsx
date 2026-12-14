@@ -6,6 +6,7 @@ import {
   FieldChevron,
   OptionCheckmark,
   anchoredOptionClasses,
+  ANCHORED_VIEWPORT_MAX_WIDTH,
   anchoredPanelStyle,
   useAnchoredPosition,
 } from '../internal/anchoredLayer';
@@ -69,7 +70,10 @@ const TRIGGER_SIZES: Record<PopUpButtonSize, string> = {
 };
 
 const MENU_MAX_HEIGHT = 280;
+const MENU_MIN_WIDTH = '15rem';
 const DESCRIBED_MENU_MIN_WIDTH = '16.25rem';
+const MENU_MAX_WIDTH = '22.5rem';
+const MENU_VIEWPORT_MAX_WIDTH = `min(${MENU_MAX_WIDTH}, ${ANCHORED_VIEWPORT_MAX_WIDTH})`;
 const TYPEAHEAD_RESET_MS = 600;
 
 const LEADING_ICON_CLASSES =
@@ -304,7 +308,10 @@ export const PopUpButton = ({
         ) : null}
         <span className="flex flex-col min-w-0">
           <span className="flex items-baseline gap-2 min-w-0">
-            <span id={hasDescription ? `${optionId(index)}-label` : undefined} className="truncate">
+            <span
+              id={hasDescription ? `${optionId(index)}-label` : undefined}
+              className="min-w-0 break-words whitespace-normal"
+            >
               {option.label}
             </span>
             {option.sub ? (
@@ -314,7 +321,7 @@ export const PopUpButton = ({
           {option.description ? (
             <span
               id={hasDescription ? `${optionId(index)}-description` : undefined}
-              className="text-footnote whitespace-normal text-(--option-secondary)"
+              className="text-footnote break-words whitespace-normal text-(--option-secondary)"
             >
               {option.description}
             </span>
@@ -406,7 +413,9 @@ export const PopUpButton = ({
                 role="listbox"
                 aria-labelledby={label ? undefined : fieldId}
                 style={{
-                  ...anchoredPanelStyle(position, { matchWidth: true, capsHeight: false }),
+                  ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
+                  maxWidth: MENU_VIEWPORT_MAX_WIDTH,
+                  ...(position ? { minWidth: `max(${position.width}px, ${MENU_MIN_WIDTH})` } : {}),
                   maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
                 }}
                 className={listClasses}
@@ -486,14 +495,16 @@ export const PopUpButton = ({
               role="listbox"
               aria-labelledby={fieldId}
               style={{
-                ...anchoredPanelStyle(position, { matchWidth: !isWideMenu, capsHeight: false }),
-                minWidth:
-                  isWideMenu && position
-                    ? `max(${position.width}px, ${DESCRIBED_MENU_MIN_WIDTH})`
-                    : undefined,
+                ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
+                maxWidth: MENU_VIEWPORT_MAX_WIDTH,
+                ...(position
+                  ? {
+                      minWidth: `max(${position.width}px, ${isWideMenu ? DESCRIBED_MENU_MIN_WIDTH : MENU_MIN_WIDTH})`,
+                    }
+                  : {}),
                 maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
               }}
-              className={joinClasses(listClasses, isWideMenu && 'max-w-[22.5rem]')}
+              className={listClasses}
             >
               {options.map((option, index) =>
                 renderOption(option, index, commit, option.value === currentValue),

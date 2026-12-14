@@ -310,6 +310,27 @@ export const ValueStyles: Story = {
   ),
 };
 
+export const LongValues: Story = {
+  args: { title: 'Deadlines', footer: undefined, density: 'roomy' },
+  render: (args) => (
+    <ListSection {...args}>
+      <ListRow
+        title="Application closes"
+        subtitle="Online selection"
+        value="Fri, Feb 5 @ 11:59 PM EST"
+        valueStyle="subheadline"
+        href="#closes"
+      />
+      <ListRow
+        title="Sanofi THRIVE Challenge final presentation and review"
+        value="Mon, Mar 15 @ 9:00 AM EST"
+        valueStyle="subheadline"
+        href="#final"
+      />
+    </ListSection>
+  ),
+};
+
 const RECIPIENTS = [
   { initials: 'ZE', name: 'Zoe Engel', company: 'Hazel Rx', progress: '90% done' },
   { initials: 'BU', name: 'Ben Ulrich', company: 'Willow Med', progress: '90% done' },

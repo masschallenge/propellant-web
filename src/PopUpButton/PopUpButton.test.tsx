@@ -27,16 +27,57 @@ describe('PopUpButton option descriptions', () => {
     const advance = screen.getByRole('option', { name: 'Advance' });
     expect(advance).toHaveAccessibleDescription('Strong fit, move on');
     expect(screen.getByRole('option', { name: 'Maybe' })).not.toHaveAttribute('aria-describedby');
-    expect(screen.getByRole('listbox')).toHaveClass('max-w-[22.5rem]');
+    expect(screen.getByRole('listbox').style.minWidth).toContain('16.25rem');
   });
 
-  it('matches the trigger width when no option has a description', () => {
+  it('is never narrower than the trigger or 15rem when no option has a description', () => {
+    const triggerRect = { left: 0, top: 0, bottom: 36, right: 300, width: 300, height: 36 };
+    const rectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ ...triggerRect, x: 0, y: 0, toJSON: () => triggerRect } as DOMRect);
     const { trigger } = renderSelect({ options: [{ value: 'a', label: 'Alpha' }] });
 
     fireEvent.click(trigger);
 
-    expect(screen.getByRole('listbox').style.minWidth).toBe('');
-    expect(screen.getByRole('listbox')).not.toHaveClass('max-w-[22.5rem]');
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.style.minWidth).toBe('max(300px, 15rem)');
+    expect(listbox.style.width).toBe('max-content');
+    rectSpy.mockRestore();
+  });
+
+  it('sizes the menu to its content with a capped width and no truncation', () => {
+    const { trigger } = renderSelect({
+      options: [
+        { value: 'long', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
+      ],
+    });
+
+    fireEvent.click(trigger);
+
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.style.width).toBe('max-content');
+    expect(listbox.style.maxWidth).toContain('22.5rem');
+    expect(screen.getByText(/Blue Cross/)).not.toHaveClass('truncate');
+    expect(screen.getByText(/Blue Cross/)).toHaveClass('break-words');
+  });
+
+  it('sizes the tag menu to its content with a capped width and no truncation', () => {
+    render(
+      <PopUpButton
+        ariaLabel="Focus areas"
+        options={[{ value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' }]}
+        tagValues={[]}
+        onTagsChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('combobox'));
+
+    const listbox = screen.getByRole('listbox');
+    expect(listbox.style.width).toBe('max-content');
+    expect(listbox.style.maxWidth).toContain('22.5rem');
+    expect(listbox.style.minWidth).toContain('15rem');
+    expect(screen.getByText(/Regenerative/)).not.toHaveClass('truncate');
   });
 });
 
@@ -60,7 +101,7 @@ describe('PopUpButton tone and size', () => {
     fireEvent.click(trigger);
 
     expect(trigger).toHaveClass('min-h-[var(--control-sm)]', 'text-footnote');
-    expect(screen.getByRole('listbox')).toHaveClass('text-footnote', 'max-w-[22.5rem]');
+    expect(screen.getByRole('listbox')).toHaveClass('text-footnote');
   });
 
   it('sizes the default trigger to the medium control height', () => {

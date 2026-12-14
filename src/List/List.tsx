@@ -414,7 +414,7 @@ export const ListRow = ({
       {value !== undefined && value !== null ? (
         <span
           className={joinClasses(
-            'flex-none max-w-[50%] truncate tabular-nums',
+            'flex-initial max-w-[50%] break-words text-right tabular-nums',
             VALUE_STYLES[valueStyle],
           )}
         >
