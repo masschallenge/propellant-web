@@ -151,6 +151,19 @@ describe('useAnchoredPosition', () => {
   });
 });
 
+describe('placeBelowOrAbove with a content-width panel', () => {
+  it('keeps a panel wider than its anchor on screen near the right edge', () => {
+    const position = placeBelowOrAbove(
+      { left: 950, top: 100, bottom: 144, width: 40 },
+      { width: 360, height: 200 },
+      VIEWPORT,
+    );
+
+    expect(position.left).toBe(632);
+    expect(position.left + 360).toBeLessThanOrEqual(VIEWPORT.width - 8);
+  });
+});
+
 describe('anchoredPanelStyle', () => {
   it('hides the panel off screen until it is placed', () => {
     expect(anchoredPanelStyle(null)).toMatchObject({

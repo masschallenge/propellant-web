@@ -111,6 +111,35 @@ export const Tags: Story = {
   },
 };
 
+export const LongLabels: Story = {
+  args: {
+    label: 'Organization',
+    value: 'bcbs',
+    options: [
+      { value: 'bcbs', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
+      { value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' },
+      { value: 'short', label: 'Short' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('combobox'));
+  },
+};
+
+export const LongLabelTags: Story = {
+  args: {
+    label: 'Focus areas',
+    tagValues: [],
+    options: [
+      { value: 'bcbs', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
+      { value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('combobox'));
+  },
+};
+
 export const OpenAndSelect: Story = {
   tags: ['interaction', '!autodocs'],
   play: async ({ args, canvasElement }) => {

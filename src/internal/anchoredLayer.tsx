@@ -19,6 +19,7 @@ export interface AnchoredPanelStyleOptions {
 export type AnchoredPanelWidth = 'trigger' | 'content';
 
 const VIEWPORT_GAP = 8;
+export const ANCHORED_VIEWPORT_MAX_WIDTH = `calc(100vw - ${2 * VIEWPORT_GAP}px)`;
 const ANCHOR_GAP = 6;
 const MIN_ROOM_BELOW = 220;
 const FALLBACK_PANEL_HEIGHT = 280;
@@ -109,7 +110,7 @@ export const anchoredPanelStyle = (
     ? {
         width: 'max-content',
         minWidth: anchorWidth,
-        maxWidth: `calc(100vw - ${2 * VIEWPORT_GAP}px)`,
+        maxWidth: ANCHORED_VIEWPORT_MAX_WIDTH,
       }
     : { width: matchWidth ? anchorWidth : undefined };
   return {
