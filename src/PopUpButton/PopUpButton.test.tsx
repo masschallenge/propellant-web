@@ -30,7 +30,7 @@ describe('PopUpButton option descriptions', () => {
     expect(screen.getByRole('listbox').style.minWidth).toContain('16.25rem');
   });
 
-  it('is never narrower than the trigger when no option has a description', () => {
+  it('is never narrower than the trigger or 15rem when no option has a description', () => {
     const triggerRect = { left: 0, top: 0, bottom: 36, right: 300, width: 300, height: 36 };
     const rectSpy = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
@@ -40,7 +40,7 @@ describe('PopUpButton option descriptions', () => {
     fireEvent.click(trigger);
 
     const listbox = screen.getByRole('listbox');
-    expect(listbox.style.minWidth).toBe('300px');
+    expect(listbox.style.minWidth).toBe('max(300px, 15rem)');
     expect(listbox.style.width).toBe('max-content');
     rectSpy.mockRestore();
   });
@@ -76,6 +76,7 @@ describe('PopUpButton option descriptions', () => {
     const listbox = screen.getByRole('listbox');
     expect(listbox.style.width).toBe('max-content');
     expect(listbox.style.maxWidth).toContain('22.5rem');
+    expect(listbox.style.minWidth).toContain('15rem');
     expect(screen.getByText(/Regenerative/)).not.toHaveClass('truncate');
   });
 });

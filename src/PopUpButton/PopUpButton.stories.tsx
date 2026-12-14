@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'Pop-up button on the field shell with an up and down chevron. Opens a portalled listbox on the elevated surface (never clipped by overflow) where the highlighted row fills with the tint and the chosen row carries a check. Keyboard: arrows to move, type to jump, Enter to choose, Escape to close. Pass `tagValues` for the token variant.',
+          'Pop-up button on the field shell with an up and down chevron. Opens a portalled listbox on the elevated surface (never clipped by overflow) where the highlighted row fills with the tint and the chosen row carries a check. Keyboard: arrows to move, type to jump, Enter to choose, Escape to close. Pass `tagValues` for the token variant. The menu sizes to its content: at least 15rem and the trigger width, up to 22.5rem, with long labels wrapping.',
           '',
           "Import: `import { PopUpButton } from '@masschallenge/propellant-web'`",
         ].join('\n'),

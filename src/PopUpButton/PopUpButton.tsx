@@ -70,6 +70,7 @@ const TRIGGER_SIZES: Record<PopUpButtonSize, string> = {
 };
 
 const MENU_MAX_HEIGHT = 280;
+const MENU_MIN_WIDTH = '15rem';
 const DESCRIBED_MENU_MIN_WIDTH = '16.25rem';
 const MENU_MAX_WIDTH = '22.5rem';
 const MENU_VIEWPORT_MAX_WIDTH = `min(${MENU_MAX_WIDTH}, ${ANCHORED_VIEWPORT_MAX_WIDTH})`;
@@ -414,6 +415,7 @@ export const PopUpButton = ({
                 style={{
                   ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
                   maxWidth: MENU_VIEWPORT_MAX_WIDTH,
+                  ...(position ? { minWidth: `max(${position.width}px, ${MENU_MIN_WIDTH})` } : {}),
                   maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
                 }}
                 className={listClasses}
@@ -495,8 +497,10 @@ export const PopUpButton = ({
               style={{
                 ...anchoredPanelStyle(position, { fitsContent: true, capsHeight: false }),
                 maxWidth: MENU_VIEWPORT_MAX_WIDTH,
-                ...(isWideMenu && position
-                  ? { minWidth: `max(${position.width}px, ${DESCRIBED_MENU_MIN_WIDTH})` }
+                ...(position
+                  ? {
+                      minWidth: `max(${position.width}px, ${isWideMenu ? DESCRIBED_MENU_MIN_WIDTH : MENU_MIN_WIDTH})`,
+                    }
                   : {}),
                 maxHeight: position ? Math.min(MENU_MAX_HEIGHT, position.available) : undefined,
               }}
