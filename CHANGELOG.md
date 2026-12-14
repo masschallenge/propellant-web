@@ -4,6 +4,19 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Changed
+
+- `ComboBox` menus, single and multiple, follow the `PopUpButton` menu rule by default: at least
+  15rem (16.25rem for multiple) and never narrower than the trigger, as wide as the widest option
+  up to 22.5rem, and option labels wrap instead of being cut with an ellipsis. `panelWidth="content"`
+  keeps its behaviour: as wide as the widest option, up to the viewport.
+
+### Upgrade notes
+
+- Expect visual baselines of open `ComboBox` menus to change.
+
 ## 2.20.1 (2026-12-14)
 
 ### Changed

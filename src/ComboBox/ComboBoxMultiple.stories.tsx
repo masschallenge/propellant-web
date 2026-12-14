@@ -186,3 +186,27 @@ export const ContentWidthPanel: Story = {
     await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
   },
 };
+
+export const LongLabels: Story = {
+  args: {
+    label: 'Program',
+    placeholder: 'All programs',
+    size: 'sm',
+    searchable: true,
+    className: 'w-44',
+    options: [
+      { value: 'bcbs', label: 'Blue Cross Blue Shield of Massachusetts Health Equity Fund' },
+      { value: 'agri', label: 'Regenerative agriculture, agritech and urban farming' },
+      { value: 'short', label: 'Short' },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('combobox');
+    await userEvent.click(trigger);
+    const listbox = await within(document.body).findByRole('listbox');
+    const panel = listbox.parentElement as HTMLElement;
+    await waitFor(() => expect(panel.style.visibility).toBe('visible'));
+    const label = within(listbox).getByText(/Blue Cross Blue Shield/);
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+  },
+};
