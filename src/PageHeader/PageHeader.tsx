@@ -7,6 +7,7 @@ export type PageHeaderActionsAlign = 'center' | 'end';
 
 export interface PageHeaderProps {
   title: string;
+  titleAccessory?: ReactNode;
   leading?: ReactNode;
   meta?: ReactNode;
   subtitle?: ReactNode;
@@ -49,6 +50,7 @@ const BackGlyph = () => (
 
 export const PageHeader = ({
   title,
+  titleAccessory,
   leading,
   meta,
   subtitle,
@@ -103,6 +105,27 @@ export const PageHeader = ({
     </span>
   ) : null;
 
+  const heading = (
+    <h1 className="m-0 text-large-title text-[var(--label)] text-balance">{title}</h1>
+  );
+
+  const titleRow = titleAccessory ? (
+    <div
+      data-page-header-title-row
+      className={joinClasses(
+        'flex flex-wrap items-center gap-x-3 gap-y-1',
+        centered && 'justify-center',
+      )}
+    >
+      {heading}
+      <span data-page-header-title-accessory className="flex-none inline-flex">
+        {titleAccessory}
+      </span>
+    </div>
+  ) : (
+    heading
+  );
+
   const titleBlock = (
     <div
       className={joinClasses(
@@ -111,7 +134,7 @@ export const PageHeader = ({
         centered && 'items-center',
       )}
     >
-      <h1 className="m-0 text-large-title text-[var(--label)] text-balance">{title}</h1>
+      {titleRow}
       {meta ? <span className="text-body text-[var(--label-secondary)]">{meta}</span> : null}
       {subtitle ? (
         <span className="text-subheadline text-[var(--label-secondary)] text-pretty">

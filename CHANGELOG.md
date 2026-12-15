@@ -4,6 +4,15 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Added
+
+- `PageHeader` takes `titleAccessory`, an optional `ReactNode` shown right after the title, centred
+  on it, in a row that wraps below the title on a narrow header. Use it for a small status chip
+  such as a `Badge` reading "Live". `meta` and `subtitle` stay below the title row. Omit it and
+  nothing changes.
+
 ## 2.20.2 (2026-12-14)
 
 ### Changed

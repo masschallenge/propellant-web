@@ -4,6 +4,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { PageHeader } from './PageHeader';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
+import { Badge } from '../Badge/Badge';
 import { IconTile } from '../IconTile/IconTile';
 import { appearance, content, events, hide } from '../../.storybook/controls';
 
@@ -55,7 +56,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'In app title region: an optional flat cover and back button, a large title in label color, supporting meta and a subtitle in secondary text, an avatar with a verified mark, and actions on the trailing side. Actions sit level with the middle of the title block by default; `actionsAlign="end"` sits them on its bottom edge.',
+          'In app title region: an optional flat cover and back button, a large title in label color, supporting meta and a subtitle in secondary text, an avatar with a verified mark, and actions on the trailing side. Actions sit level with the middle of the title block by default; `actionsAlign="end"` sits them on its bottom edge. `titleAccessory` puts a small element, such as a status `Badge`, beside the title, centred on it, and wraps below it on a narrow header.',
           'Framed (a white group), centered, and divided (a hairline under the header) treatments. Titles are never tinted and never set in capitals.',
           '',
           "Import: `import { PageHeader } from '@masschallenge/propellant-web'`",
@@ -88,6 +89,7 @@ const meta = {
     divided: { control: 'boolean', ...appearance },
     actionsAlign: { control: 'inline-radio', options: ['center', 'end'], ...appearance },
     onBack: { ...events },
+    titleAccessory: hide,
     leading: hide,
     above: hide,
     actions: hide,
@@ -157,6 +159,26 @@ export const WithLeading: Story = {
         <IconButton variant="gray" shape="capsule" aria-label="More actions">
           {moreIcon}
         </IconButton>
+      </>
+    ),
+  },
+};
+
+export const WithTitleAccessory: Story = {
+  args: {
+    title: 'Panel A',
+    meta: undefined,
+    subtitle: 'Tue, Dec 8 @ 9:00 to 11:00 AM EST. Proctor Kofi Mensah, Zoom co-host',
+    titleAccessory: (
+      <Badge tone="neutral" size="sm" shape="rounded">
+        Live
+      </Badge>
+    ),
+    leading: <IconTile tone="application" size="lg" icon={documentIcon} />,
+    actions: (
+      <>
+        <Button variant="gray">Log an issue</Button>
+        <Button variant="filled">Join Zoom</Button>
       </>
     ),
   },
