@@ -96,4 +96,45 @@ describe('PageHeader', () => {
       'min-w-60',
     );
   });
+
+  it('places a title accessory in a wrapping row beside the title, centred on it', () => {
+    const { container } = render(
+      <PageHeader
+        title="Panel A"
+        subtitle="Tue, Dec 8"
+        titleAccessory={<span data-testid="live-chip">Live</span>}
+      />,
+    );
+    const row = container.querySelector('[data-page-header-title-row]') as HTMLElement;
+    const heading = screen.getByRole('heading', { level: 1, name: 'Panel A' });
+    expect(row).toContainElement(heading);
+    expect(row).toContainElement(screen.getByTestId('live-chip'));
+    expect(heading.nextElementSibling).toBe(
+      container.querySelector('[data-page-header-title-accessory]'),
+    );
+    expect(row).toHaveClass('flex', 'flex-wrap', 'items-center');
+    expect(row).not.toHaveClass('justify-center');
+    expect(row.nextElementSibling).toBe(screen.getByText('Tue, Dec 8'));
+  });
+
+  it('keeps the heading name free of the accessory', () => {
+    render(<PageHeader title="Panel A" titleAccessory={<span>Live</span>} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Panel A');
+  });
+
+  it('centres the title row when the header is centered', () => {
+    const { container } = render(
+      <PageHeader title="Panel A" centered titleAccessory={<span>Live</span>} />,
+    );
+    expect(container.querySelector('[data-page-header-title-row]')).toHaveClass('justify-center');
+  });
+
+  it('keeps the heading directly in the title block when there is no accessory', () => {
+    const { container } = render(<PageHeader title="Panel A" />);
+    expect(container.querySelector('[data-page-header-title-row]')).toBeNull();
+    expect(container.querySelector('[data-page-header-title-accessory]')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).parentElement?.className).toContain(
+      'min-w-60',
+    );
+  });
 });
