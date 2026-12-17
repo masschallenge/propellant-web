@@ -6,8 +6,8 @@ const Sample = () => (
   <div className="rounded-[var(--corner-md)] bg-[var(--bg)] p-6 text-[var(--label-secondary)]">
     <h2 className="m-0 text-lg font-bold text-[var(--label)]">Content column</h2>
     <p className="mt-2 text-sm">
-      The container centers page content, caps its width, and keeps a consistent side gutter that
-      grows at wider breakpoints.
+      The container starts page content at the content edge, beside the sidebar, and caps its width.
+      Extra space on a wide screen goes to the right.
     </p>
   </div>
 );
@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'Centered content column: 960px by default, the page width token (`--width-page`, 1280px) when wide, or full width. Children stack with a 24px gap. The side gutter comes from the surrounding shell (`--page-margin`).',
+          'Content column that starts at the content edge, beside the sidebar: 960px by default, the page width token (`--width-page`, 1280px) when wide, or full width. Children stack with a 24px gap. The side gutter comes from the surrounding shell (`--page-margin`), and any space beyond the cap stays on the right, so every page starts in the same place.',
           '',
           "Import: `import { PageContainer } from '@masschallenge/propellant-web'`",
         ].join('\n'),
