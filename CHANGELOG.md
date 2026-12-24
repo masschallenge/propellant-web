@@ -4,6 +4,23 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Changed
+
+- `PageContainer` no longer centres itself. It starts at the leading edge of the content area, and
+  any space beyond its maximum width stays on the right. Centred, the column started further from
+  that edge the wider the window, while content outside it started at the page margin, so pages
+  did not line up on a wide screen.
+
+### Upgrade notes
+
+- Remove any `mx-0` override that kept a `PageContainer` at the content edge.
+- A page that wants a centred column, such as a standalone form, adds `className="mx-auto"`.
+- The existing `PageContainer` baselines change only in their sample text, since those stories
+  render narrower than the column's maximum width. Two new stories put the default and wide column
+  in a 1400px frame, so the left alignment has its own baselines.
+
 ## 2.21.0 (2026-12-15)
 
 ### Added

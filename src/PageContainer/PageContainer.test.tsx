@@ -5,11 +5,11 @@ import { PageContainer } from './PageContainer';
 afterEach(cleanup);
 
 describe('PageContainer', () => {
-  it('centers a 960px column by default', () => {
+  it('starts a 960px column at the content edge by default', () => {
     render(<PageContainer>Body</PageContainer>);
     const container = screen.getByText('Body');
     expect(container.className).toContain('max-w-[960px]');
-    expect(container.className).toContain('mx-auto');
+    expect(container.className).not.toContain('mx-auto');
     expect(container.className).toContain('gap-[var(--space-6)]');
   });
 

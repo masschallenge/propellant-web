@@ -24,11 +24,7 @@ export const PageContainer = ({
   className,
 }: PageContainerProps) => (
   <Element
-    className={joinClasses(
-      'w-full mx-auto flex flex-col gap-[var(--space-6)]',
-      MAX_WIDTH[size],
-      className,
-    )}
+    className={joinClasses('w-full flex flex-col gap-[var(--space-6)]', MAX_WIDTH[size], className)}
   >
     {children}
   </Element>
