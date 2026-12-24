@@ -59,6 +59,13 @@ const STORIES_CAPTURED_WIDE = new Set([
 
 const WIDE_VIEWPORT = { width: 1280, height: 800 };
 
+const STORIES_CAPTURED_STRICT = new Set([
+  'components-layout-pagecontainer--default-in-wide-frame',
+  'components-layout-pagecontainer--wide-in-wide-frame',
+]);
+
+const STRICT_MAX_DIFF_PIXELS = 500;
+
 const openCompactSidebar = async (page: Page) => {
   await page.getByRole('button', { name: 'Show sidebar' }).dispatchEvent('click');
   await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
@@ -87,7 +94,10 @@ test.describe('story visual regression', () => {
       if (menuTrigger) await openMenu(page, menuTrigger);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
-      await expect(page).toHaveScreenshot([`${story.id}.png`], { fullPage: true });
+      const strictness = STORIES_CAPTURED_STRICT.has(story.id)
+        ? { maxDiffPixels: STRICT_MAX_DIFF_PIXELS, maxDiffPixelRatio: undefined }
+        : {};
+      await expect(page).toHaveScreenshot([`${story.id}.png`], { fullPage: true, ...strictness });
     });
   }
 });
