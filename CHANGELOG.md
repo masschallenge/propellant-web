@@ -16,6 +16,12 @@ property and from `@masschallenge/propellant-web/version`.
   the icon on invalid field messages, PageHeader sample email); 30 differ only by anti-aliasing.
   The new image no longer ships Python, so the visual run serves `storybook-static` with
   `scripts/serveStorybook.mjs` instead of Python's `http.server`.
+- Development dependencies move to their current releases: vite 8.4, @vitejs/plugin-react 6.4,
+  tailwindcss and @tailwindcss/vite 4.3.5, postcss 8.5.35, prettier 3.10, typescript-eslint 8.79,
+  axe-core 4.14, jsdom 31, globals 17, eslint-plugin-prefer-arrow-functions 4, postcss-import 17,
+  and the `glob` and `minimatch` resolutions. `dist/` is unchanged. The unit tests turn off Node's
+  built-in Web Storage so jsdom provides `localStorage`, and four assertions follow jsdom 31's CSS
+  serialization.
 
 ## 2.22.0 (2026-12-24)
 
