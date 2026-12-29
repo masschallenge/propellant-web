@@ -22,6 +22,14 @@ property and from `@masschallenge/propellant-web/version`.
   and the `glob` and `minimatch` resolutions. `dist/` is unchanged. The unit tests turn off Node's
   built-in Web Storage so jsdom provides `localStorage`, and four assertions follow jsdom 31's CSS
   serialization.
+- Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
+  `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
+  The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
+  from the preview to `storySorts` in `.storybook/main.ts`, three stories drop the removed
+  `viewport.defaultViewport` parameter, and the `glob` resolution that only served Storybook's
+  builder docgen plugin is removed. Component docs now come from Storybook's server-side docgen,
+  and docs pages gain a Code panel. No visual regression baseline changes, and `dist/` is
+  unchanged.
 
 ## 2.22.0 (2026-12-24)
 
