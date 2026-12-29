@@ -11,7 +11,6 @@ export default defineConfig({
     name: 'unit',
     environment: 'jsdom',
     globals: true,
-    execArgv: ['--no-experimental-webstorage'],
     dangerouslyIgnoreUnhandledErrors: true,
     setupFiles: [path.join(dirname, 'vitest.setup.ts')],
     testTimeout: 15000,
