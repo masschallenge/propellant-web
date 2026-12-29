@@ -16,7 +16,6 @@ const STORYBOOK_PREBUNDLED_DEPENDENCIES = [
   'react/jsx-dev-runtime',
   '@storybook/react',
   '@storybook/react-vite',
-  '@storybook/react-dom-shim',
   '@storybook/addon-a11y/preview',
   '@storybook/addon-docs/preview',
   '@storybook/addon-vitest/internal/setup-file-with-project-annotations',

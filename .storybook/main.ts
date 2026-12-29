@@ -4,6 +4,7 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  storySorts: [{ order: ['Foundations', 'Components', 'Patterns'], method: 'alphabetical' }],
   staticDirs: ['../assets'],
   managerHead: (head) => `${head}
     <style>

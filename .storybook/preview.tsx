@@ -63,9 +63,6 @@ const preview: Preview = {
       canvas: { layout: 'padded' },
       story: { inline: false, height: '200px' },
     },
-    options: {
-      storySort: { order: ['Foundations', 'Components', 'Patterns'], method: 'alphabetical' },
-    },
   },
 };
 
