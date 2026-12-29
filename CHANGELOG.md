@@ -22,6 +22,8 @@ property and from `@masschallenge/propellant-web/version`.
   instead of using `toHaveStyle`.
 - The CI actions move to their latest releases, pinned by commit SHA: `actions/checkout` 7.0.1,
   `actions/setup-node` 7.2.0 and `actions/upload-artifact` 7.0.2.
+- `cross-spawn` moves from 7.0.6 to 7.1.2 in the lockfile (through eslint), clearing the
+  Windows command injection advisories that `yarn audit` reported.
 - Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
   `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
   The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
