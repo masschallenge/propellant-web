@@ -19,9 +19,8 @@ property and from `@masschallenge/propellant-web/version`.
 - Development dependencies move to their current releases: vite 8.4, @vitejs/plugin-react 6.4,
   tailwindcss and @tailwindcss/vite 4.3.5, postcss 8.5.35, prettier 3.10, typescript-eslint 8.79,
   axe-core 4.14, jsdom 31, globals 17, eslint-plugin-prefer-arrow-functions 4, postcss-import 17,
-  and the `glob` and `minimatch` resolutions. `dist/` is unchanged. The unit tests turn off Node's
-  built-in Web Storage so jsdom provides `localStorage`, and four assertions follow jsdom 31's CSS
-  serialization.
+  and the `glob` and `minimatch` resolutions. `dist/` is unchanged. Four assertions follow jsdom
+  31's CSS serialization.
 - Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
   `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
   The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
@@ -30,6 +29,13 @@ property and from `@masschallenge/propellant-web/version`.
   builder docgen plugin is removed. Component docs now come from Storybook's server-side docgen,
   and docs pages gain a Code panel. No visual regression baseline changes, and `dist/` is
   unchanged.
+- Vitest moves from 4.1.12 to 5.1.2 (`vitest`, `@vitest/browser`, `@vitest/browser-playwright` and
+  `@vitest/coverage-v8` together) and `@testing-library/jest-dom` from 6.10.0 to 8.0.0, which
+  requires Vitest 5. The browser mode server host moves from the deprecated `browser.api` option to
+  the top level `api` option, the unit tests no longer need Node's Web Storage turned off, and
+  three `toHaveTextContent` assertions with a regular expression now compare `textContent`, because
+  Vitest 5's browser typings accept only a string there. The unit and story test counts, the
+  coverage file set and `dist/` are unchanged, and no visual regression baseline changes.
 
 ## 2.22.0 (2026-12-24)
 
