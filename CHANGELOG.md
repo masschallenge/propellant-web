@@ -20,6 +20,8 @@ property and from `@masschallenge/propellant-web/version`.
   and the `glob` and `minimatch` resolutions. `dist/` is unchanged. Three assertions follow jsdom
   31's CSS serialization, and the `Menu` width assertion checks the inline `min-width`
   instead of using `toHaveStyle`.
+- The CI actions move to their latest releases, pinned by commit SHA: `actions/checkout` 7.0.1,
+  `actions/setup-node` 7.2.0 and `actions/upload-artifact` 7.0.2.
 - Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
   `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
   The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
