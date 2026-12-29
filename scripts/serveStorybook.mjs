@@ -26,8 +26,12 @@ const CONTENT_TYPES = {
 };
 
 const resolveFilePath = (requestUrl) => {
-  const { pathname } = new URL(requestUrl, `http://${host}`);
-  return join(rootDir, decodeURIComponent(pathname));
+  try {
+    const { pathname } = new URL(requestUrl, `http://${host}`);
+    return join(rootDir, decodeURIComponent(pathname));
+  } catch {
+    return null;
+  }
 };
 
 const isFile = async (filePath) => {
@@ -40,7 +44,7 @@ const isFile = async (filePath) => {
 
 const handleRequest = async (request, response) => {
   const filePath = resolveFilePath(request.url);
-  if (!filePath.startsWith(rootDir + sep) || !(await isFile(filePath))) {
+  if (filePath === null || !filePath.startsWith(rootDir + sep) || !(await isFile(filePath))) {
     response.writeHead(404).end();
     return;
   }
