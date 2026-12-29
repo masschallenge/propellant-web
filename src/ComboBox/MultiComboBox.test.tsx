@@ -362,7 +362,7 @@ describe('MultiComboBox panel width', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industries' }));
     const contentPanel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
     expect(contentPanel.style.width).toBe('max-content');
-    expect(contentPanel.style.maxWidth).toBe('calc(100vw - 16px)');
+    expect(contentPanel.style.maxWidth).toBe('calc(-16px + 100vw)');
   });
 });
 

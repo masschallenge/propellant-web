@@ -51,7 +51,7 @@ describe('Calendar week view', () => {
       .map((element) => element.style.gridTemplateColumns)
       .filter(Boolean);
     expect(templates).toHaveLength(2);
-    templates.forEach((template) => expect(template).toBe('48px repeat(7, minmax(0, 1fr))'));
+    templates.forEach((template) => expect(template).toBe('48px repeat(7, minmax(0px, 1fr))'));
   });
 });
 
