@@ -97,7 +97,7 @@
     "jsdom": "^31.3.0",
     "playwright": "1.66.1",
     "postcss": "^8.5.35",
-    "postcss-import": "^16.2.0",
+    "postcss-import": "^17.0.1",
     "prettier": "^3.10.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
