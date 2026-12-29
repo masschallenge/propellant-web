@@ -66,6 +66,7 @@ export default defineConfig({
     fs: { strict: false },
   },
   test: {
+    api: { host: '127.0.0.1' },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
@@ -95,7 +96,6 @@ export default defineConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            api: { host: '127.0.0.1' },
             instances: [{ browser: 'chromium' }],
           },
         },
