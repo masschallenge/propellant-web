@@ -8,10 +8,10 @@ const hot = (import.meta as { hot?: { on: (event: string, handler: () => void) =
 if (hot) hot.on('vite:beforeUpdate', sweepOrphanPortals);
 
 const preview: Preview = {
+  initialGlobals: { theme: 'light' },
   globalTypes: {
     theme: {
       description: 'Propellant theme',
-      defaultValue: 'light',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
