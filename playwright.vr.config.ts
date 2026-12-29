@@ -8,8 +8,7 @@ export default defineConfig({
   retries: 2,
   reporter: process.env.CI ? 'github' : 'list',
   webServer: {
-    command:
-      "python3 -c \"import http.server,socketserver,functools; socketserver.ThreadingTCPServer(('127.0.0.1',6007), functools.partial(http.server.SimpleHTTPRequestHandler, directory='storybook-static')).serve_forever()\"",
+    command: 'node scripts/serveStorybook.mjs',
     url: 'http://127.0.0.1:6007/iframe.html',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
