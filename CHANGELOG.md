@@ -4,6 +4,19 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## Unreleased
+
+### Changed
+
+- The development toolchain moves to Node 26.15.1 (`.nvmrc`) and `@types/node` 26. The package's
+  `engines.node` stays `>=22`, so consuming products are not affected.
+- Playwright moves from 1.62.0 to 1.66.1, and the visual regression container to
+  `mcr.microsoft.com/playwright:v1.66.1-noble`. 79 of the 361 baselines are regenerated. 49 differ
+  visibly, mostly story content the old images predate (banner copy, ColorPicker saved swatches,
+  the icon on invalid field messages, PageHeader sample email); 30 differ only by anti-aliasing.
+  The new image no longer ships Python, so the visual run serves `storybook-static` with
+  `scripts/serveStorybook.mjs` instead of Python's `http.server`.
+
 ## 2.22.0 (2026-12-24)
 
 ### Changed
