@@ -27,7 +27,7 @@ describe('RoleTag', () => {
     expect(tag).toHaveClass('text-caption', 'min-h-4.5', 'leading-4.5');
     expect(tag).not.toHaveClass('uppercase');
     expect(tag).not.toHaveClass('text-caption2');
-    expect(tag).toHaveTextContent(/^Evaluator$/);
+    expect(tag.textContent).toBe('Evaluator');
   });
 
   it('colors roles from role tag tokens, never the status colors', () => {

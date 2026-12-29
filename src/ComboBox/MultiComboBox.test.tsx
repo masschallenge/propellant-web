@@ -180,8 +180,8 @@ describe('MultiComboBox nested options', () => {
     await userEvent.click(screen.getByTestId('ms-expand-health'));
 
     expect(screen.getByRole('option', { name: /^Health, 2 sub-options, expanded/ })).toBeVisible();
-    expect(screen.getByRole('option', { name: 'Digital health' })).toHaveTextContent(
-      /^Digital health$/,
+    expect(screen.getByRole('option', { name: 'Digital health' }).textContent).toBe(
+      'Digital health',
     );
     expect(screen.getByRole('option', { name: 'Medical devices' })).toBeVisible();
   });
