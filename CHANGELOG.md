@@ -24,6 +24,9 @@ property and from `@masschallenge/propellant-web/version`.
   `actions/setup-node` 7.2.0 and `actions/upload-artifact` 7.0.2.
 - `cross-spawn` moves from 7.0.6 to 7.1.2 in the lockfile (through eslint), clearing the
   Windows command injection advisories that `yarn audit` reported.
+- The lockfile is regenerated so transitive packages sit on their current releases (45 resolved
+  versions move, among them `@babel/core` 7.29.21 and `@mdx-js/react` 3.2.0). `dist/` is byte
+  identical before and after.
 - Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
   `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
   The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
