@@ -393,7 +393,6 @@ export const LinkedParentInteraction: Story = {
 
 export const TreeInCompactOverlay: Story = {
   render: () => <ConsoleFrame sidebar={<TreeSidebar />} />,
-  parameters: { viewport: { defaultViewport: 'mobile2' } },
   globals: { viewport: { value: 'mobile2' } },
 };
 

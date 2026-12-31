@@ -32,7 +32,7 @@ Google.
 ## Install
 
 ```bash
-npm install github:masschallenge/propellant-web#v2.22.0
+npm install github:masschallenge/propellant-web#v2.23.0
 ```
 
 ```css
@@ -94,12 +94,12 @@ yarn test:stories       # interaction tests for every story in Chromium
 yarn test:vr            # visual regression against vr/__screenshots__
 ```
 
-Visual regression baselines are recorded in the `mcr.microsoft.com/playwright:v1.62.0-noble`
+Visual regression baselines are recorded in the `mcr.microsoft.com/playwright:v1.66.1-noble`
 container so they match continuous integration:
 
 ```bash
 yarn build-storybook
-docker run --rm --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.62.0-noble \
+docker run --rm --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble \
   bash -lc "npx playwright test --config playwright.vr.config.ts"
 ```
 

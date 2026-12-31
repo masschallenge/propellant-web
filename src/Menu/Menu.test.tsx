@@ -456,7 +456,7 @@ describe('Menu panel width', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
-    expect(screen.getByRole('menu')).toHaveStyle({ minWidth: '17.5rem' });
+    expect(screen.getByRole('menu').style.minWidth).toBe('17.5rem');
     unmount();
     render(
       <Menu

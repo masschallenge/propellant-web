@@ -160,7 +160,6 @@ export const Dark: Story = {
 
 export const Compact: Story = {
   render: () => <ShellDemo />,
-  parameters: { viewport: { defaultViewport: 'mobile2' } },
   globals: { viewport: { value: 'mobile2' } },
 };
 
@@ -498,7 +497,6 @@ export const ConsoleWithoutToolbar: Story = {
 
 export const ConsoleWithoutToolbarCompact: Story = {
   render: () => <RailDemo hasToolbar={false} />,
-  parameters: { viewport: { defaultViewport: 'mobile2' } },
   globals: { viewport: { value: 'mobile2' } },
 };
 

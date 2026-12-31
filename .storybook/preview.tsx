@@ -8,10 +8,10 @@ const hot = (import.meta as { hot?: { on: (event: string, handler: () => void) =
 if (hot) hot.on('vite:beforeUpdate', sweepOrphanPortals);
 
 const preview: Preview = {
+  initialGlobals: { theme: 'light' },
   globalTypes: {
     theme: {
       description: 'Propellant theme',
-      defaultValue: 'light',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
@@ -62,9 +62,6 @@ const preview: Preview = {
       source: { excludeDecorators: true },
       canvas: { layout: 'padded' },
       story: { inline: false, height: '200px' },
-    },
-    options: {
-      storySort: { order: ['Foundations', 'Components', 'Patterns'], method: 'alphabetical' },
     },
   },
 };

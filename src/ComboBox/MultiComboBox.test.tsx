@@ -180,8 +180,8 @@ describe('MultiComboBox nested options', () => {
     await userEvent.click(screen.getByTestId('ms-expand-health'));
 
     expect(screen.getByRole('option', { name: /^Health, 2 sub-options, expanded/ })).toBeVisible();
-    expect(screen.getByRole('option', { name: 'Digital health' })).toHaveTextContent(
-      /^Digital health$/,
+    expect(screen.getByRole('option', { name: 'Digital health' }).textContent).toBe(
+      'Digital health',
     );
     expect(screen.getByRole('option', { name: 'Medical devices' })).toBeVisible();
   });
@@ -362,7 +362,7 @@ describe('MultiComboBox panel width', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Sub-industries' }));
     const contentPanel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
     expect(contentPanel.style.width).toBe('max-content');
-    expect(contentPanel.style.maxWidth).toBe('calc(100vw - 16px)');
+    expect(contentPanel.style.maxWidth).toBe('calc(-16px + 100vw)');
   });
 });
 

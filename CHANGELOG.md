@@ -4,6 +4,46 @@ All notable changes to `@masschallenge/propellant-web` are recorded here. The pr
 semantic versioning. The version is available at runtime as the `--propellant-version` custom
 property and from `@masschallenge/propellant-web/version`.
 
+## 2.23.0 (2026-12-29)
+
+### Changed
+
+- The development toolchain moves to Node 26.15.1 (`.nvmrc`) and `@types/node` 26. The package's
+  `engines.node` stays `>=22`, so consuming products are not affected.
+- Playwright moves from 1.62.0 to 1.66.1, and the visual regression container to
+  `mcr.microsoft.com/playwright:v1.66.1-noble`. All 361 existing baselines still pass on the new
+  image, so none are regenerated. The new image no longer ships Python, so the visual run serves
+  `storybook-static` with `scripts/serveStorybook.mjs` instead of Python's `http.server`.
+- Development dependencies move to their current releases: vite 8.4, @vitejs/plugin-react 6.4,
+  tailwindcss and @tailwindcss/vite 4.3.5, postcss 8.5.35, prettier 3.10, typescript-eslint 8.79,
+  axe-core 4.14, jsdom 31, globals 17, eslint-plugin-prefer-arrow-functions 4, postcss-import 17,
+  and the `glob` and `minimatch` resolutions. `dist/` is unchanged. Three assertions follow jsdom
+  31's CSS serialization, and the `Menu` width assertion checks the inline `min-width`
+  instead of using `toHaveStyle`.
+- The CI actions move to their latest releases, pinned by commit SHA: `actions/checkout` 7.0.1,
+  `actions/setup-node` 7.2.0 and `actions/upload-artifact` 7.0.2.
+- `cross-spawn` moves from 7.0.6 to 7.1.2 in the lockfile (through eslint), clearing the
+  Windows command injection advisories that `yarn audit` reported.
+- The lockfile is regenerated so transitive packages sit on their current releases (45 resolved
+  versions move, among them `@babel/core` 7.29.21 and `@mdx-js/react` 3.2.0). `dist/` is byte
+  identical before and after.
+- Storybook moves from 10.6.5 to 11.1.2 (`storybook`, `@storybook/react-vite`,
+  `@storybook/addon-a11y`, `@storybook/addon-docs` and `@storybook/addon-vitest` together).
+  The theme default moves from `globalTypes` to `initialGlobals`, the story sort order moves
+  from the preview to `storySorts` in `.storybook/main.ts`, three stories drop the removed
+  `viewport.defaultViewport` parameter, and the `glob` resolution that only served Storybook's
+  builder docgen plugin is removed. Component docs now come from Storybook's server-side docgen,
+  and docs pages gain a Code panel. `@storybook/react-dom-shim`, which has no version 11, leaves
+  the Vitest prebundle list. No visual regression baseline changes, and `dist/` is
+  unchanged.
+- Vitest moves from 4.1.12 to 5.1.2 (`vitest`, `@vitest/browser`, `@vitest/browser-playwright` and
+  `@vitest/coverage-v8` together) and `@testing-library/jest-dom` from 6.10.0 to 8.0.0, which
+  requires Vitest 5. The browser mode server host moves from the deprecated `browser.api` option to
+  the top level `api` option, the unit tests no longer need Node's Web Storage turned off, and
+  three `toHaveTextContent` assertions with a regular expression now compare `textContent`, because
+  Vitest 5's browser typings accept only a string there. The unit and story test counts, the
+  coverage file set and `dist/` are unchanged, and no visual regression baseline changes.
+
 ## 2.22.0 (2026-12-24)
 
 ### Changed

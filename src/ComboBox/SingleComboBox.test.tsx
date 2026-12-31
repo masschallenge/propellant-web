@@ -595,7 +595,7 @@ describe('SingleComboBox panel width', () => {
     const panel = (await screen.findByRole('listbox')).parentElement as HTMLElement;
 
     expect(panel.style.width).toBe('max-content');
-    expect(panel.style.maxWidth).toBe('calc(100vw - 16px)');
+    expect(panel.style.maxWidth).toBe('calc(-16px + 100vw)');
   });
 });
 

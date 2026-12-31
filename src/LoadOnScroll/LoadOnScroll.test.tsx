@@ -81,7 +81,7 @@ describe('LoadOnScroll', () => {
     stubIntersectionObserver();
     const { rerender } = render(<LoadOnScroll hasMore isLoading itemCount={20} />);
     rerender(<LoadOnScroll hasMore={false} itemCount={20} />);
-    expect(screen.getByRole('status')).toHaveTextContent(/^$/);
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('announces loading during a retry, and the error only once it fails again', () => {
